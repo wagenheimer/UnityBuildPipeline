@@ -1303,7 +1303,7 @@ public class SteamManager : MonoBehaviour {
     /// <summary>Kept for existing callers and the menu: Steam now lives in the Build Pipeline window.</summary>
     public static class SteamUploadWindow
     {
-        [MenuItem("Tools/Wagenheimer/Build Pipeline/Steam Upload...", priority = 30)]
+        [MenuItem("Tools/Wagenheimer/Build Pipeline/Steam Upload...", priority = 50)]
         public static void Open() => BuildPipelineWindow.ShowSection(BuildPipelineSections.Steam);
     }
 

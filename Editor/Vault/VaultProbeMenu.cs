@@ -11,7 +11,7 @@ namespace Wagenheimer.BuildPipeline.Editor
     /// </summary>
     internal static class VaultProbeMenu
     {
-        [MenuItem("Tools/Wagenheimer/Build Pipeline/Testar cofre do AppDeployHub...", priority = 62)]
+        [MenuItem("Tools/Wagenheimer/Build Pipeline/Testar cofre do AppDeployHub...", priority = 82)]
         private static void ProbeFromMenu()
         {
             var config = LegacyGameConfigMigrator.FindProjectBuildConfig();

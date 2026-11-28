@@ -20,7 +20,7 @@ namespace Wagenheimer.BuildPipeline.Editor
         private TextField outputField;
         private Label errorLabel;
 
-        [MenuItem("Tools/Wagenheimer/Build Pipeline/New Profile...", priority = 20)]
+        [MenuItem("Tools/Wagenheimer/Build Pipeline/New Profile...", priority = 40)]
         public static void Open()
         {
             var window = GetWindow<BuildProfileWizardWindow>();

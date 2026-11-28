@@ -6,7 +6,7 @@ namespace Wagenheimer.BuildPipeline.Editor
 {
     internal class BuildPipelineGuideWindow : EditorWindow
     {
-        [MenuItem("Tools/Wagenheimer/Build Pipeline/Documentation & Integration Guide", priority = 111)]
+        [MenuItem("Tools/Wagenheimer/Build Pipeline/Documentation & Integration Guide", priority = 131)]
         public static void Open()
         {
             var w = GetWindow<BuildPipelineGuideWindow>("Build Pipeline — Documentation & Guide");

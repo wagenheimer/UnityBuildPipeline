@@ -106,7 +106,7 @@ namespace Wagenheimer.BuildPipeline.Editor
             };
         }
 
-        [MenuItem("Tools/Wagenheimer/Build Pipeline/Migration Assistant...", priority = 112)]
+        [MenuItem("Tools/Wagenheimer/Build Pipeline/Migration Assistant...", priority = 132)]
         public static void OpenFromMenu()
         {
             EditorPrefs.DeleteKey(SkipKey);

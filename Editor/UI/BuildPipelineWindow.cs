@@ -53,7 +53,7 @@ namespace Wagenheimer.BuildPipeline.Editor
             new NavItem { Id = BuildPipelineSections.Automation, Group = "AUTOMATE", Label = "💻 CLI & Forge", Tooltip = "Headless CLI commands and JSON catalog for CI/Forge." },
         };
 
-        [MenuItem("Tools/Wagenheimer/Build Pipeline/Open Build Pipeline", priority = 0)]
+        [MenuItem("Tools/Wagenheimer/Build Pipeline/Open Build Pipeline", priority = 20)]
         [MenuItem("Window/Wagenheimer/Build Pipeline", priority = 205)]
         public static void ShowWindow() => ShowSection(null);
 
@@ -79,7 +79,7 @@ namespace Wagenheimer.BuildPipeline.Editor
             }
         }
 
-        [MenuItem("Tools/Wagenheimer/Build Pipeline/Reset Window Position (Center Screen)", priority = 114)]
+        [MenuItem("Tools/Wagenheimer/Build Pipeline/Reset Window Position (Center Screen)", priority = 134)]
         public static void ResetPosition()
         {
             var win = GetWindow<BuildPipelineWindow>(utility: false, title: "Build Pipeline", focus: true);
