@@ -3,7 +3,8 @@
   "rootNamespace": "Wagenheimer.BuildPipeline.Editor",
   "references": [
     "Wagenheimer.BuildPipeline.Runtime",
-    "Wagenheimer.PackageHub.Editor"
+    "Wagenheimer.PackageHub.Editor",
+    "Wagenheimer.BuildPipeline.InstallGuard"
   ],
   "includePlatforms": [
     "Editor"

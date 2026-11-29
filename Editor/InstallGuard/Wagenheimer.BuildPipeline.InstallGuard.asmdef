@@ -1,0 +1,16 @@
+{
+    "name": "Wagenheimer.BuildPipeline.InstallGuard",
+    "rootNamespace": "Wagenheimer.BuildPipeline.InstallGuard",
+    "references": [],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

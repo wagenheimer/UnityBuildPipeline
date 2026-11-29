@@ -134,7 +134,8 @@ namespace Wagenheimer.BuildPipeline.Editor
 
             // Same order as the build step: removals first, then additions (so a CLI add wins over a profile removal).
             var final = new List<string>(globals);
-            foreach (string removed in removals)
+            // The package's own gate define is never removed: without it the pipeline's assemblies drop out mid-build.
+            foreach (string removed in removals.Where(symbol => !IsProtected(symbol)))
                 final.RemoveAll(symbol => string.Equals(symbol, removed, StringComparison.OrdinalIgnoreCase));
 
             foreach (string added in additions)
@@ -169,6 +170,10 @@ namespace Wagenheimer.BuildPipeline.Editor
                 });
             }
         }
+
+        /// <summary>Symbols no layer may remove (the install guard's gate define).</summary>
+        public static bool IsProtected(string symbol) =>
+            string.Equals(symbol, InstallGuard.InstallGuardRules.Define, StringComparison.OrdinalIgnoreCase);
 
         public static bool IsRemoval(string define) =>
             !string.IsNullOrEmpty(define) && (define[0] == '!' || define[0] == '-');

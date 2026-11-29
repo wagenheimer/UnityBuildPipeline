@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Migrates a game that still uses its own GameConfig.cs / GameConfigEditor.cs (the pre-package build setup)
     to com.wagenheimer.buildpipeline. Run it with Unity CLOSED, before the package is installed.
@@ -179,7 +179,7 @@ $manifest = ""
 if (Test-Path $manifestPath) { $manifest = Read-Text $manifestPath }
 $hasPipeline = $manifest -match '"com\.wagenheimer\.buildpipeline"'
 
-$csFiles = Get-ChildItem -Path $assets -Recurse -Filter *.cs -File | Where-Object { $_.FullName -notmatch '\\(Plugins|ThirdParty)\\' }
+$csFiles = Get-ChildItem -Path $assets -Recurse -Filter *.cs -File | Where-Object { ('\' + $_.FullName.Substring($assets.Length).TrimStart('\', '/')) -notmatch '[\\/](Plugins|ThirdParty)[\\/]' }
 
 $legacyConfig = $csFiles | Where-Object { (Read-Text $_.FullName) -match '\bclass\s+GameConfig\s*:\s*ScriptableObject\b' } | Select-Object -First 1
 if ($null -eq $legacyConfig) {

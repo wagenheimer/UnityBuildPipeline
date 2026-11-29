@@ -20,5 +20,14 @@
     "editor-tools"
   ],
   "category": "Tools",
-  "dependencies": {}
+  "dependencies": {},
+  "wagenheimer": {
+    "defines": [
+      {
+        "symbol": "WAGENHEIMER_BUILDPIPELINE",
+        "description": "Turns the Build Pipeline Runtime/Editor assemblies on. The install guard adds it to every build target group once the project has no legacy GameConfig.cs; profiles cannot remove it.",
+        "scope": "global"
+      }
+    ]
+  }
 }

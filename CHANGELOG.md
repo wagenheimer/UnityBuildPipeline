@@ -12,6 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- install guard: a zero-reference editor assembly that runs before the rest of the package. It adds the global define `WAGENHEIMER_BUILDPIPELINE` to every build target group, or, when the game still has its own `GameConfig.cs`, asks to migrate, runs `Tools/migrate-legacy-project.ps1 -Apply` from the editor and only then adds the define. Menu: **Tools ▸ Wagenheimer ▸ Build Pipeline ▸ Migrate Legacy GameConfig...**
+- `WAGENHEIMER_BUILDPIPELINE` is declared in `package.json` and protected: profile/preset/CLI removals (`!WAGENHEIMER_BUILDPIPELINE`) are ignored
+
+### Fixed
+- `migrate-legacy-project.ps1` is saved with a UTF-8 BOM: Windows PowerShell 5.1 read it as cp1252 and garbled every accented message and the comments it writes into the generated `<Game>Config` subclass
+
 ### Changed
 - menu: the package's items now sit on a fixed alphabetical slot under **Tools ▸ Wagenheimer** (Package Hub first, Check for Updates last); internal order unchanged
 
