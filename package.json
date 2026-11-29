@@ -28,6 +28,13 @@
         "description": "Turns the Build Pipeline Runtime/Editor assemblies on. The install guard adds it to every build target group once the project has no legacy GameConfig.cs; profiles cannot remove it.",
         "scope": "global"
       }
+    ],
+    "migrations": [
+      {
+        "types": [ "GameConfig", "Publisher", "GameLanguage", "GameVersion" ],
+        "menu": "Tools/Wagenheimer/Build Pipeline/Migrate Legacy GameConfig...",
+        "description": "the game's extra GameConfig fields go to a generated subclass (values kept), assets are repointed and the declarations retyped."
+      }
     ]
   }
 }

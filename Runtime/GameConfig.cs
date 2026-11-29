@@ -22,6 +22,7 @@ public class GameConfig : ScriptableObject
     public SpriteAtlas HudSpriteAtlas;
     public SpriteAtlas LevelHudSpriteAtlas;
     public SpriteAtlas DefaultSpriteAtlas;
+    [UnityEngine.Serialization.FormerlySerializedAs("CursorTexture")]
     public Texture2D cursorTexture;
     public string BuildFolderName = "";
     public Publisher Publisher = Publisher.Default;

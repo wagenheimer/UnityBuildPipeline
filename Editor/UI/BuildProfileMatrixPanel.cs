@@ -92,7 +92,8 @@ namespace Wagenheimer.BuildPipeline.Editor
             }
 
             var tracking = BuildProfileCatalog.ReadTrackingPolicy();
-            var issues = BuildProfileValidator.Validate(config, tracking);
+            // Same validation as the health bar (with the package define registry), so both show the same count.
+            var issues = BuildProfileValidator.Validate(config, tracking, DefineRegistry.Load(config));
             int errors = issues.Count(issue => issue.Severity == BuildProfileIssueSeverity.Error);
             int warnings = issues.Count - errors;
 
@@ -154,7 +155,7 @@ namespace Wagenheimer.BuildPipeline.Editor
 
                 if (BuildProfileFixer.CanFix(issue.Code))
                 {
-                    var fix = new Button(() => Fix(config, issue, tracking)) { text = "Corrigir" };
+                    var fix = new Button(() => Fix(config, issue, tracking)) { text = "Corrigir", tooltip = BuildProfileFixer.Describe(issue) };
                     fix.style.height = 20;
                     fix.style.marginLeft = 6;
                     row.Add(fix);

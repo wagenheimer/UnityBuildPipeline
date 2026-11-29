@@ -360,6 +360,12 @@ namespace Wagenheimer.BuildPipeline.Editor
                 AddChip($"⛔ {health.Errors} error(s) · ⚠ {health.Warnings} warning(s)", health.Summary,
                     () => { _selection.profilesTab = "matrix"; Navigate(BuildPipelineSections.Profiles, null); });
 
+            var fixable = health.Issues.Where(i => BuildProfileFixer.CanFix(i.Code)).ToList();
+            if (fixable.Count > 0)
+                AddChip($"🔧 Auto-fix {fixable.Count}",
+                    "Aplica as correções inequívocas:\n" + string.Join("\n", fixable.Take(12).Select(i => $"• {i.ProfileId}: {BuildProfileFixer.Describe(i)}")),
+                    () => ApplyFixes(fixable));
+
             if (health.GlobalChanges > 0)
                 AddChip($"🌐 Global Defines Changed ({health.GlobalChanges})", health.GlobalSummary,
                     () => { _selection.definesTab = "globals"; Navigate(BuildPipelineSections.Defines, null); });
@@ -387,6 +393,32 @@ namespace Wagenheimer.BuildPipeline.Editor
             refresh.AddToClassList("bp-health-chip");
             bar.Add(refresh);
             return bar;
+        }
+
+        private void ApplyFixes(List<BuildProfileIssue> issues)
+        {
+            var tracking = BuildProfileCatalog.ReadTrackingPolicy();
+            Undo.RecordObject(_config, "Build Pipeline Auto-fix");
+            int fixedCount = 0;
+
+            foreach (var group in issues.GroupBy(issue => issue.ProfileId, StringComparer.OrdinalIgnoreCase))
+            {
+                var profile = _config.publishers?.FirstOrDefault(candidate => candidate != null &&
+                    string.Equals(candidate.EffectiveId, group.Key, StringComparison.OrdinalIgnoreCase));
+                if (profile != null)
+                    fixedCount += BuildProfileFixer.FixAll(_config, profile, group, tracking);
+            }
+
+            Debug.Log($"[BuildPipeline] Auto-fix: {fixedCount} correção(ões) aplicada(s).");
+            if (fixedCount == 0)
+                return;
+
+            EditorUtility.SetDirty(_config);
+            AssetDatabase.SaveAssetIfDirty(_config);
+            string path = AssetDatabase.GetAssetPath(_config);
+            if (!string.IsNullOrEmpty(path))
+                BuildProfileCatalog.Write(_config, path);
+            RebuildUI();
         }
     }
 

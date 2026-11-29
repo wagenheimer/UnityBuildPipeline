@@ -16,6 +16,8 @@ namespace Wagenheimer.BuildPipeline.Editor
         public string ProfileId;
         public string Code;
         public string Message;
+        /// <summary>The define the finding is about (define rules, ATT define), so a fix knows what to add/remove.</summary>
+        public string Symbol;
 
         public override string ToString() =>
             $"[{(Severity == BuildProfileIssueSeverity.Error ? "ERRO" : "AVISO")}] {ProfileId}: {Message}";
@@ -301,7 +303,7 @@ namespace Wagenheimer.BuildPipeline.Editor
                 (added.Contains(tracking.scriptingDefine) || removed.Contains(tracking.scriptingDefine)))
             {
                 Add(issues, BuildProfileIssueSeverity.Warning, id, "tracking-off-ios",
-                    $"'{tracking.scriptingDefine}' é de ATT (iOS) e aparece num perfil {profile.platform}.");
+                    $"'{tracking.scriptingDefine}' é de ATT (iOS) e aparece num perfil {profile.platform}.").Symbol = tracking.scriptingDefine;
             }
         }
 
@@ -362,7 +364,7 @@ namespace Wagenheimer.BuildPipeline.Editor
             foreach (var violation in DefineRules.Check(registry, profile, stack))
             {
                 Add(issues, violation.Declaration.RuleIsWarning ? BuildProfileIssueSeverity.Warning : BuildProfileIssueSeverity.Error, id,
-                    violation.Required ? "define-required-missing" : "define-forbidden-present", violation.Message);
+                    violation.Required ? "define-required-missing" : "define-forbidden-present", violation.Message).Symbol = violation.Declaration.symbol;
             }
 
             var undocumented = BuildDefineResolver.Resolve(config, profile)

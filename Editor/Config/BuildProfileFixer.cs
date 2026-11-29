@@ -13,7 +13,22 @@ namespace Wagenheimer.BuildPipeline.Editor
         public static bool CanFix(string code) => code is
             "id-implicit" or "full-with-ads" or "free-without-ads" or
             "bundle-missing" or "bundle-duplicate" or "output-duplicate" or
-            "preset-missing" or "define-conflict";
+            "preset-missing" or "define-conflict" or
+            "define-required-missing" or "define-forbidden-present" or "tracking-off-ios" or
+            "language-lock-auto" or "name-missing" or "publisher-platform" or "steam-unflagged";
+
+        /// <summary>What the "Corrigir" button will do, shown as its tooltip.</summary>
+        public static string Describe(BuildProfileIssue issue) => issue?.Code switch
+        {
+            "define-required-missing" => $"Adiciona '{issue.Symbol}' aos defines do perfil (e tira um '!{issue.Symbol}' que o esteja removendo).",
+            "define-forbidden-present" => $"Adiciona '!{issue.Symbol}' ao perfil, removendo o define só deste build.",
+            "tracking-off-ios" => $"Tira '{issue.Symbol}' (e '!{issue.Symbol}') deste perfil: ATT só existe no iOS.",
+            "language-lock-auto" => "Volta o idioma do perfil para Auto.",
+            "name-missing" => "Usa o nome do publisher como displayName.",
+            "publisher-platform" => "Troca a plataforma do perfil para a que o publisher indica.",
+            "steam-unflagged" => "Marca o perfil como Steam.",
+            _ => "Correção automática."
+        };
 
         public static bool TryFix(
             ProjectBuildConfig config, PublisherProfile profile, BuildProfileIssue issue, BuildCatalogTracking tracking)
@@ -94,6 +109,50 @@ namespace Wagenheimer.BuildPipeline.Editor
                     return removed > 0;
                 }
 
+                case "define-required-missing":
+                    if (string.IsNullOrWhiteSpace(issue.Symbol))
+                        return false;
+                    RemoveDefine(profile, "!" + issue.Symbol);
+                    RemoveDefine(profile, "-" + issue.Symbol);
+                    AddDefine(profile, issue.Symbol);
+                    return true;
+
+                case "define-forbidden-present":
+                    if (string.IsNullOrWhiteSpace(issue.Symbol))
+                        return false;
+                    RemoveDefine(profile, issue.Symbol);
+                    AddDefine(profile, "!" + issue.Symbol);
+                    return true;
+
+                case "tracking-off-ios":
+                    if (string.IsNullOrWhiteSpace(issue.Symbol))
+                        return false;
+                    RemoveDefine(profile, issue.Symbol);
+                    RemoveDefine(profile, "!" + issue.Symbol);
+                    RemoveDefine(profile, "-" + issue.Symbol);
+                    return true;
+
+                case "language-lock-auto":
+                    profile.languageMode = ProfileLanguageMode.Auto;
+                    return true;
+
+                case "name-missing":
+                    profile.displayName = profile.publisher.ToString();
+                    return true;
+
+                case "publisher-platform":
+                {
+                    var platform = PlatformFromPublisher(profile.publisher);
+                    if (platform == null || platform == profile.platform)
+                        return false;
+                    profile.platform = platform.Value;
+                    return true;
+                }
+
+                case "steam-unflagged":
+                    profile.isSteam = true;
+                    return true;
+
                 default:
                     return false;
             }
@@ -130,6 +189,16 @@ namespace Wagenheimer.BuildPipeline.Editor
         {
             profile.scriptingDefines?.RemoveAll(value =>
                 string.Equals(value?.Trim(), define, StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>The platform a publisher name points to, same rule the validator uses (null when it says nothing).</summary>
+        internal static PlatformType? PlatformFromPublisher(Publisher publisher)
+        {
+            string name = publisher.ToString();
+            if (name.IndexOf("Android", StringComparison.OrdinalIgnoreCase) >= 0) return PlatformType.Android;
+            if (name.IndexOf("iOS", StringComparison.OrdinalIgnoreCase) >= 0) return PlatformType.iOS;
+            if (name.IndexOf("Mac", StringComparison.OrdinalIgnoreCase) >= 0) return PlatformType.macOS;
+            return null;
         }
 
         private static bool IsRemoval(string define)

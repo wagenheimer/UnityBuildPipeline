@@ -21,11 +21,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - install guard: a zero-reference editor assembly that runs before the rest of the package. It adds the global define `WAGENHEIMER_BUILDPIPELINE` to every build target group, or, when the game still has its own `GameConfig.cs`, asks to migrate, runs `Tools/migrate-legacy-project.ps1 -Apply` from the editor and only then adds the define. Menu: **Tools ▸ Wagenheimer ▸ Build Pipeline ▸ Migrate Legacy GameConfig...**
 - `WAGENHEIMER_BUILDPIPELINE` is declared in `package.json` and protected: profile/preset/CLI removals (`!WAGENHEIMER_BUILDPIPELINE`) are ignored
+- auto-fix for more validator findings: required package define missing (adds it), forbidden define present (adds `!X`), ATT define on a non-iOS profile, language locked to AutoDetect, profile without name, publisher/platform mismatch, Steam-looking profile not flagged as Steam. Each *Corrigir* button explains what it does in its tooltip
+- health bar: **🔧 Auto-fix N** chip applies every unambiguous fix at once (with Undo)
+- `package.json` declares the `GameConfig`/`Publisher`/`GameLanguage`/`GameVersion` migration, so PackageHub's script conflict check hands those to the migration wizard instead of deleting the game's copy
 
 ### Changed
 - **Breaking (needs the define):** the Runtime, Editor and Tests assemblies now have `defineConstraints: ["WAGENHEIMER_BUILDPIPELINE"]`, so a legacy game keeps compiling right after the install and the guard can migrate it. Projects already on the package must have the define before they get this change (the guard alone adds it in a release without the constraint)
 
 ### Fixed
+- the *Matriz & validação* tab validated without the define registry: the header showed define-rule warnings (e.g. `AMAZON_STORE` required for the Amazon profiles) that the tab listed as 0, with no fix button
+- `GameConfig.cursorTexture` reads the legacy `CursorTexture` value (`FormerlySerializedAs`)
 - `migrate-legacy-project.ps1` is saved with a UTF-8 BOM: Windows PowerShell 5.1 read it as cp1252 and garbled every accented message and the comments it writes into the generated `<Game>Config` subclass
 
 ### Changed
