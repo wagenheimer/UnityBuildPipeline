@@ -193,7 +193,21 @@ last reviewed them and every script that calls `SetScriptingDefineSymbols`.
 ## 🧳 Migrating a project with its own GameConfig.cs
 
 Old games declare `GameConfig`, `Publisher`, `GameLanguage` and `GameVersion` themselves — the same global types this
-package ships — so the project does not compile with both and Unity never loads the package. With Unity **closed**:
+package ships — so the project would not compile with both.
+
+**Install guard (automatic).** The package's Runtime and Editor assemblies only compile with the global define
+`WAGENHEIMER_BUILDPIPELINE` (asmdef `defineConstraints`). Right after the install the define is missing, so the game
+keeps compiling with its own types and a tiny zero-reference assembly runs first:
+
+- **No legacy `GameConfig.cs`:** it adds `WAGENHEIMER_BUILDPIPELINE` to every build target group and the package turns on.
+- **Legacy `GameConfig.cs` found:** it asks to migrate, runs `Tools/migrate-legacy-project.ps1 -Apply` itself
+  (Windows PowerShell, or `pwsh` on macOS/Linux), and only then adds the define. Choosing *Depois* keeps the package
+  off; run it later from **Tools ▸ Wagenheimer ▸ Build Pipeline ▸ Migrate Legacy GameConfig...**
+- Profiles and `-defines` cannot remove `WAGENHEIMER_BUILDPIPELINE` (`!WAGENHEIMER_BUILDPIPELINE` is ignored).
+- In batch mode the guard only logs what to do: open the project once in the editor (or commit `ProjectSettings` with
+  the define) before CI builds.
+
+**By hand.** The script also runs on its own, with Unity **closed**:
 
 ```powershell
 ./Tools/migrate-legacy-project.ps1 -ProjectPath "K:\Games\MyGame"          # dry run: what would change
