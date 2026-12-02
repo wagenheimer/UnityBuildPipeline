@@ -67,7 +67,92 @@ namespace Wagenheimer.BuildPipeline.Editor
                 });
             }
 
+            foreach (var platform in MissingDesktopPlatforms(config))
+            {
+                gaps.Add(new Gap
+                {
+                    Title = $"Sem perfil Steam para {PlatformLabel(platform)}",
+                    Why = $"O perfil Steam de Windows também compila {PlatformLabel(platform)}, mas sem um perfil próprio essa plataforma não aparece em " +
+                          "Build Profiles nem no plano de batch. O perfil criado copia o de Windows (defines, bundle, pasta) e usa Mono.",
+                    Platform = platform
+                });
+            }
+
             return gaps;
+        }
+
+        /// <summary>The Steam desktop platforms (macOS, Linux) that have no Steam profile of their own yet.</summary>
+        public static List<PlatformType> MissingDesktopPlatforms(ProjectBuildConfig config)
+        {
+            var steam = SteamProfiles(config);
+            if (steam.Count == 0 || TemplateFor(config) == null)
+                return new List<PlatformType>();
+
+            return new[] { PlatformType.macOS, PlatformType.Linux64 }
+                .Where(platform => steam.All(p => p.platform != platform))
+                .ToList();
+        }
+
+        public static string PlatformLabel(PlatformType platform) => platform switch
+        {
+            PlatformType.macOS => "macOS",
+            PlatformType.Linux64 => "Linux",
+            PlatformType.Windows32 => "Windows x86",
+            _ => "Windows"
+        };
+
+        /// <summary>The Steam profile copied when a macOS/Linux one is missing: the visible Windows one first.</summary>
+        private static PublisherProfile TemplateFor(ProjectBuildConfig config) =>
+            SteamProfiles(config)
+                .Where(p => p.platform is PlatformType.Windows64 or PlatformType.Windows32)
+                .OrderBy(p => p.hidden)
+                .ThenBy(p => p.platform == PlatformType.Windows64 ? 0 : 1)
+                .FirstOrDefault();
+
+        /// <summary>
+        /// Copy of <paramref name="template"/> for another desktop platform (not yet added to the config). Keeps the
+        /// publisher, defines, bundle id and output folder (Steam profiles get the Mac/Linux subfolder automatically),
+        /// and uses Mono: IL2CPP for macOS needs a Mac and IL2CPP for Linux needs the Linux toolchain.
+        /// </summary>
+        public static PublisherProfile CreateForPlatform(ProjectBuildConfig config, PublisherProfile template, PlatformType platform)
+        {
+            if (template == null)
+                return null;
+
+            var clone = UnityEngine.JsonUtility.FromJson<PublisherProfile>(UnityEngine.JsonUtility.ToJson(template));
+            string suffix = platform == PlatformType.macOS ? "Mac" : platform == PlatformType.Linux64 ? "Linux" : platform.ToString();
+
+            clone.platform = platform;
+            clone.hidden = false;
+            clone.scriptingBackend = ScriptingImplementation.Mono2x;
+            clone.id = UniqueId(config, template.EffectiveId + "-" + suffix);
+            clone.displayName = $"{template.displayName} ({PlatformLabel(platform)})";
+            return clone;
+        }
+
+        /// <summary>Creates the missing macOS/Linux Steam profiles in the config asset. Returns the ones created.</summary>
+        public static List<PublisherProfile> AddMissingDesktopProfiles(ProjectBuildConfig config)
+        {
+            var created = new List<PublisherProfile>();
+            var template = TemplateFor(config);
+            if (template == null)
+                return created;
+
+            foreach (var platform in MissingDesktopPlatforms(config))
+            {
+                var profile = CreateForPlatform(config, template, platform);
+                config.publishers.Add(profile);
+                created.Add(profile);
+            }
+
+            if (created.Count > 0)
+            {
+                Save(config);
+                UnityEngine.Debug.Log("[BuildPipeline] Perfis Steam criados: " +
+                                      string.Join(", ", created.Select(p => $"{p.EffectiveId} ({p.platform})")) + ".");
+            }
+
+            return created;
         }
 
         /// <summary>Builds the profile (not yet added to the config). The id is unique among the existing profiles.</summary>
@@ -83,23 +168,35 @@ namespace Wagenheimer.BuildPipeline.Editor
             return profile;
         }
 
-        public static string UniqueId(ProjectBuildConfig config)
+        public static string UniqueId(ProjectBuildConfig config) => UniqueId(config, DefaultId);
+
+        public static string UniqueId(ProjectBuildConfig config, string baseId)
         {
             var taken = new HashSet<string>(
                 (config?.publishers ?? new List<PublisherProfile>()).Where(p => p != null).Select(p => p.EffectiveId),
                 StringComparer.OrdinalIgnoreCase);
 
-            if (!taken.Contains(DefaultId))
-                return DefaultId;
+            if (!taken.Contains(baseId))
+                return baseId;
 
             for (int i = 2; i < 100; i++)
             {
-                string candidate = DefaultId + "-" + i;
+                string candidate = baseId + "-" + i;
                 if (!taken.Contains(candidate))
                     return candidate;
             }
 
-            return DefaultId + "-" + Guid.NewGuid().ToString("N").Substring(0, 6);
+            return baseId + "-" + Guid.NewGuid().ToString("N").Substring(0, 6);
+        }
+
+        private static void Save(ProjectBuildConfig config)
+        {
+            EditorUtility.SetDirty(config);
+            AssetDatabase.SaveAssets();
+
+            string assetPath = AssetDatabase.GetAssetPath(config);
+            if (!string.IsNullOrEmpty(assetPath))
+                BuildProfileCatalog.Write(config, assetPath);
         }
 
         /// <summary>Creates the Steam profile in the config asset and refreshes the profile catalog. Returns it.</summary>
@@ -111,13 +208,7 @@ namespace Wagenheimer.BuildPipeline.Editor
             config.publishers ??= new List<PublisherProfile>();
             var profile = Create(config, platform);
             config.publishers.Add(profile);
-
-            EditorUtility.SetDirty(config);
-            AssetDatabase.SaveAssets();
-
-            string assetPath = AssetDatabase.GetAssetPath(config);
-            if (!string.IsNullOrEmpty(assetPath))
-                BuildProfileCatalog.Write(config, assetPath);
+            Save(config);
 
             UnityEngine.Debug.Log($"[BuildPipeline] Perfil Steam criado: {profile.EffectiveId} ({profile.platform}).");
             return profile;

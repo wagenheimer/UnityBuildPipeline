@@ -22,6 +22,7 @@ namespace Wagenheimer.BuildPipeline.Editor
         private ScrollView _logView;
         private readonly VisualElement _root = new VisualElement();
         private PublisherProfile _steamProfile;
+        private SteamAutoCloudScanResult _autoCloudScan;
 
         public VisualElement Root => _root;
 
@@ -639,9 +640,12 @@ namespace Wagenheimer.BuildPipeline.Editor
                 .Where(p => p != null && p.isSteam).ToList();
 
             // Suggest (and offer to create) whatever profile the Steam tab is missing.
+            var missingDesktop = SteamProfileAdvisor.MissingDesktopPlatforms(_config);
             foreach (var gap in SteamProfileAdvisor.FindGaps(_config))
             {
                 card.Add(BuildPipelineUIStyle.CreateCallout($"⚠ {gap.Title}. {gap.Why}", "warn"));
+                if (missingDesktop.Contains(gap.Platform))
+                    continue;
                 if (steamProfiles.Count == 0 || gap.Platform == PlatformType.Windows64)
                 {
                     var create = new Button(() =>
@@ -656,6 +660,22 @@ namespace Wagenheimer.BuildPipeline.Editor
                     create.AddToClassList("bp-btn--primary");
                     card.Add(create);
                 }
+            }
+
+            if (missingDesktop.Count > 0)
+            {
+                var desktopNames = string.Join(" + ", missingDesktop.Select(SteamProfileAdvisor.PlatformLabel));
+                var createDesktop = new Button(() =>
+                {
+                    SteamProfileAdvisor.AddMissingDesktopProfiles(_config);
+                    _onConfigChanged?.Invoke();
+                    Rebuild();
+                });
+                BuildPipelineUIStyle.ApplyIconText(createDesktop, $"➕ Criar perfis Steam {desktopNames}");
+                createDesktop.AddToClassList("bp-btn");
+                createDesktop.AddToClassList("bp-btn--primary");
+                createDesktop.tooltip = "Copia o perfil Steam de Windows para cada plataforma que falta (mesmos defines, bundle e pasta; backend Mono).";
+                card.Add(createDesktop);
             }
 
             if (steamProfiles.Count == 0)
@@ -1076,12 +1096,24 @@ public class SteamManager : MonoBehaviour {
                 Rebuild();
             });
             card.Add(toggle);
+            card.Add(BuildAutoCloudDetectRow(ac));
+
+            if (_autoCloudScan != null)
+            {
+                card.Add(BuildPipelineUIStyle.CreateCallout("🔍 Detectado no projeto:\n" + _autoCloudScan.Report(),
+                    _autoCloudScan.Found ? "ok" : "warning"));
+                // Fix-the-code findings stay visible; folder checks are re-run live below.
+                foreach (var issue in _autoCloudScan.Issues)
+                    card.Add(BuildPipelineUIStyle.CreateCallout(issue.Message, issue.IsWarning ? "warning" : "info"));
+            }
 
             if (!ac.enabled)
             {
                 card.Add(BuildPipelineUIStyle.CreateCallout(
-                    "Ligue para gerar a tabela do Steamworks e checar as pastas. O jogo precisa gravar a MESMA pasta relativa nos três SOs — " +
-                    "no macOS não use Application.persistentDataPath (o Unity alterna entre 'unity.<empresa>.<jogo>' e '<empresa>/<jogo>').",
+                    "Clique em '🔍 Detectar no projeto' para ler os scripts e preencher as pastas, ou ligue a opção e preencha à mão. " +
+                    "O jogo precisa gravar a MESMA pasta relativa nos três SOs — no macOS não use Application.persistentDataPath " +
+                    "(o Unity alterna entre 'unity.<empresa>.<jogo>' e '<empresa>/<jogo>'). " +
+                    "O Steamworks não tem API para isso: a tabela gerada é colada à mão em App Admin ▸ Steam Cloud.",
                     "info"));
                 return card;
             }
@@ -1150,6 +1182,47 @@ public class SteamManager : MonoBehaviour {
                 "info"));
 
             return card;
+        }
+
+        /// <summary>"Detect in project" (fills the folders from the scripts) and "copy AI prompt".</summary>
+        private VisualElement BuildAutoCloudDetectRow(SteamAutoCloudConfig ac)
+        {
+            var row = new VisualElement
+            {
+                style = { flexDirection = FlexDirection.Row, flexWrap = Wrap.Wrap, alignItems = Align.Center, marginTop = 4, marginBottom = 4 }
+            };
+
+            var detect = new Button(() =>
+            {
+                _autoCloudScan = SteamAutoCloudScanner.Analyze(
+                    SteamAutoCloudSources.Collect(), PlayerSettings.companyName, PlayerSettings.productName);
+                if (_autoCloudScan.Found)
+                {
+                    _autoCloudScan.ApplyTo(ac);
+                    ac.enabled = true;
+                    SaveDirty();
+                }
+                Rebuild();
+            });
+            BuildPipelineUIStyle.ApplyIconText(detect, "🔍 Detectar no projeto");
+            detect.AddToClassList("bp-btn");
+            detect.AddToClassList("bp-btn--primary");
+            detect.style.marginRight = 6;
+            detect.tooltip = "Lê os scripts do jogo (fora de Plugins/Editor/terceiros), acha onde o save é gravado e preenche as três pastas e o padrão de arquivo.";
+            row.Add(detect);
+
+            var prompt = new Button(() =>
+            {
+                GUIUtility.systemCopyBuffer = SteamAutoCloudScanner.AiPrompt(
+                    PlayerSettings.companyName, PlayerSettings.productName, AssetDatabase.GetAssetPath(_config));
+                Debug.Log("[BuildPipeline] Prompt do Auto-Cloud copiado: cole no Claude Code aberto neste projeto.");
+            });
+            BuildPipelineUIStyle.ApplyIconText(prompt, "🤖 Copiar prompt para IA");
+            prompt.AddToClassList("bp-btn");
+            prompt.tooltip = "Copia um prompt para o Claude Code (ou outra IA no projeto) investigar o código do save, corrigir o caminho do macOS se preciso e preencher este card.";
+            row.Add(prompt);
+
+            return row;
         }
 
         /// <summary>Checks + the Steamworks table rendered as cards (Root Path first, then the Root Overrides).</summary>

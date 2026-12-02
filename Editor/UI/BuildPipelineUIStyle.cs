@@ -65,7 +65,8 @@ namespace Wagenheimer.BuildPipeline.Editor
         {
             var box = new VisualElement();
             box.AddToClassList("bp-callout");
-            box.AddToClassList("bp-callout--" + severity);
+            // The stylesheet defines info/ok/warn/fail; "warning"/"error" were used by some cards and rendered unstyled.
+            box.AddToClassList("bp-callout--" + severity switch { "warning" => "warn", "error" => "fail", _ => severity });
 
             var label = new Label(text);
             label.AddToClassList("bp-callout-text");
