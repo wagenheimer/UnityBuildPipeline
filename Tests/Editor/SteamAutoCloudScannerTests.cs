@@ -108,6 +108,31 @@ public class Main
         }
 
         [Test]
+        public void MigrationPrompt_CarriesEvidenceTargetsAndLegacyFolders()
+        {
+            var scan = SteamAutoCloudScanner.Analyze(
+                Sources(("Assets/MainBase.cs", MainBase), ("Assets/Main.cs", Main)), Company, Product);
+
+            var prompt = SteamAutoCloudMigrationPrompt.Build(scan, Company, Product, "com.gsg.santa", "Assets/Settings/ProjectBuildConfig.asset");
+
+            Assert.That(prompt, Does.Contain("Assets/MainBase.cs:"));
+            Assert.That(prompt, Does.Contain("~/Library/Application Support/Green Sauce Games/Santa's Holiday"));
+            Assert.That(prompt, Does.Contain("unity.Green Sauce Games.Santa's Holiday"));
+            Assert.That(prompt, Does.Contain("~/Library/Application Support/com.gsg.santa"));
+            Assert.That(prompt, Does.Contain("NÃO sobrescreva"));
+            Assert.That(prompt, Does.Contain("*.sav"));
+        }
+
+        [Test]
+        public void MigrationPrompt_WithoutScan_FallsBackToUnityFolder()
+        {
+            var prompt = SteamAutoCloudMigrationPrompt.Build(null, Company, Product, "com.gsg.santa", "Assets/x.asset");
+
+            Assert.That(prompt, Does.Contain("%APPDATA%/Green Sauce Games/Santa's Holiday"));
+            Assert.That(prompt, Does.Contain("Nada conclusivo"));
+        }
+
+        [Test]
         public void AiPrompt_NamesTheConfigAssetAndUnityFolders()
         {
             var prompt = SteamAutoCloudScanner.AiPrompt(Company, Product, "Assets/Settings/ProjectBuildConfig.asset");

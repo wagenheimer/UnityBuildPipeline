@@ -131,7 +131,8 @@ namespace Wagenheimer.BuildPipeline.Editor
                 result.Issues.Add(Warn("scan-mac-persistent",
                     $"{Where(persistent[0])}: no macOS o Application.persistentDataPath alterna entre '~/Library/Application Support/{unityFolder}' e " +
                     $"'.../unity.{company}.{product}' conforme o build. Monte a pasta no código: " +
-                    $"Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Personal), \"Library/Application Support/{unityFolder}\")."));
+                    $"Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Personal), \"Library/Application Support/{unityFolder}\"). " +
+                    "O botão '🧭 Copiar prompt de migração do save' gera o pedido completo (com importação dos saves antigos)."));
             }
             else if (roaming.Count > 0)
             {

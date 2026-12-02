@@ -1222,6 +1222,24 @@ public class SteamManager : MonoBehaviour {
             prompt.tooltip = "Copia um prompt para o Claude Code (ou outra IA no projeto) investigar o código do save, corrigir o caminho do macOS se preciso e preencher este card.";
             row.Add(prompt);
 
+            var migration = new Button(() =>
+            {
+                _autoCloudScan ??= SteamAutoCloudScanner.Analyze(
+                    SteamAutoCloudSources.Collect(), PlayerSettings.companyName, PlayerSettings.productName);
+                GUIUtility.systemCopyBuffer = SteamAutoCloudMigrationPrompt.Build(
+                    _autoCloudScan, PlayerSettings.companyName, PlayerSettings.productName,
+                    PlayerSettings.GetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone),
+                    AssetDatabase.GetAssetPath(_config));
+                Debug.Log("[BuildPipeline] Prompt de migração do save copiado: cole no Claude Code aberto neste projeto.");
+                Rebuild();
+            });
+            BuildPipelineUIStyle.ApplyIconText(migration, "🧭 Copiar prompt de migração do save");
+            migration.AddToClassList("bp-btn");
+            migration.style.marginLeft = 6;
+            migration.tooltip = "Copia um prompt para a IA reescrever a pasta do save num caminho determinístico nos três SOs e importar os saves antigos " +
+                                "(copia, nunca apaga; não sobrescreve save que a Steam Cloud já baixou), com testes.";
+            row.Add(migration);
+
             return row;
         }
 
