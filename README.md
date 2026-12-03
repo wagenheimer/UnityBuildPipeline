@@ -461,6 +461,13 @@ Two caveats: `steam_autocloud.vdf` is created by Steam in every configured folde
 keeps it out), and **don't sync machine settings** (resolution, video quality) — if the save file carries them,
 split them into a second, non-synced file.
 
+### Troubleshooting
+
+`error CS0246: 'SteamAutoCloudScanResult' could not be found` right after updating the package means Unity
+switched versions with the Editor open and skipped `SteamAutoCloudScanner.cs`. Right-click
+**Packages ▸ Build Pipeline ▸ Reimport**; if it persists, close Unity, delete
+`Library/PackageCache/com.wagenheimer.buildpipeline@*` and reopen the project.
+
 ---
 
 ## 📄 License
