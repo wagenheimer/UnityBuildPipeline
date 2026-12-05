@@ -138,6 +138,7 @@ namespace Wagenheimer.BuildPipeline
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void AutoInitialize()
         {
+            if (DebugOverlayGate.IsStripped) return;
             if (!Debug.isDebugBuild && !Application.isEditor)
                 return;
 
@@ -150,6 +151,12 @@ namespace Wagenheimer.BuildPipeline
 
         private void Awake()
         {
+            if (DebugOverlayGate.IsStripped)
+            {
+                Destroy(this);
+                return;
+            }
+
             if (!Debug.isDebugBuild && !Application.isEditor && !enableInReleaseBuilds)
             {
                 Destroy(gameObject);
@@ -160,8 +167,29 @@ namespace Wagenheimer.BuildPipeline
             InitializeUI();
         }
 
+        // Set by the shared Wagenheimer switch (DebugOverlayGate), on top of this overlay's own settings.
+        private bool _hiddenByGate;
+
+        /// <summary>
+        /// Applies the shared "hide every Wagenheimer debug overlay" switch. Returns true while hidden.
+        /// </summary>
+        private bool ApplyGlobalVisibility()
+        {
+            bool hidden = DebugOverlayGate.IsHidden;
+            if (_root != null && hidden != _hiddenByGate)
+            {
+                _hiddenByGate = hidden;
+                _root.style.display = hidden ? DisplayStyle.None : DisplayStyle.Flex;
+            }
+
+            return hidden;
+        }
+
         private void Update()
         {
+            if (ApplyGlobalVisibility())
+                return;
+
             if (Input.GetKeyDown(toggleKey))
             {
                 SetOpen(!_isOpen);

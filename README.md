@@ -470,6 +470,18 @@ switched versions with the Editor open and skipped `SteamAutoCloudScanner.cs`. R
 
 ---
 
+## Hiding every Wagenheimer debug overlay at once
+
+For screenshots, trailers or store captures, **Tools ▸ Wagenheimer ▸ Debug Overlays** (Package Hub) turns off
+every Wagenheimer overlay together (POOLS, console, RATE, SOCIAL, TRACK, ADS, BUILD, IAP):
+
+- **Hide All Debug Overlays**: hides them in Play Mode right away (PlayerPrefs key `Wagenheimer.DebugOverlays.Hidden` = 1);
+  untick it and they come back. Game code can do the same with `DebugOverlayGate.SetHidden(true)`, also in a development build.
+- **Strip From Builds (current platform)**: adds the `WAGENHEIMER_NO_DEBUG_OVERLAYS` scripting define, so no overlay is created
+  at all, in the Editor or in builds.
+
+Without Package Hub, set that key or define yourself. This overlay's own settings keep working; the shared switch only adds an "off".
+
 ## 📄 License
 
 MIT License. Copyright (c) 2026 Cezar Wagenheimer.
