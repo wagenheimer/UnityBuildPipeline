@@ -195,14 +195,16 @@ namespace Wagenheimer.BuildPipeline.Editor
             // 3. SteamManager.cs
             string managerPath = FindSteamManagerScriptPath();
             bool hasManagerScript = !string.IsNullOrEmpty(managerPath);
-            bool hasSafeEditorCheck = hasManagerScript && File.Exists(managerPath) && File.ReadAllText(managerPath).Contains("IsSteamRunning");
+            string managerText = hasManagerScript && File.Exists(managerPath) ? File.ReadAllText(managerPath) : "";
+            // Older templates passed App ID 0 to RestartAppIfNecessary, so launching the exe outside Steam never relaunched it.
+            bool hasSafeEditorCheck = managerText.Contains("IsSteamRunning") && !managerText.Contains("RestartAppIfNecessary((AppId_t)0)");
 
             var mgrRow = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.Center, marginBottom = 6 } };
             string mgrMsg = !hasManagerScript
                 ? "⚠ SteamManager.cs not found in Assets/. (Essential script for SteamAPI.Init at runtime)"
                 : hasSafeEditorCheck
                     ? $"✔ SteamManager.cs presente em '{managerPath}' (com proteção de Editor/Sentry)."
-                    : $"✔ SteamManager.cs presente em '{managerPath}' (versão sem proteção de Editor).";
+                    : $"⚠ SteamManager.cs presente em '{managerPath}', mas desatualizado (sem proteção de Editor ou com App ID 0 no RestartAppIfNecessary).";
 
             var mgrLabel = new Label(mgrMsg)
             {
@@ -213,7 +215,7 @@ namespace Wagenheimer.BuildPipeline.Editor
             {
                 var createMgrBtn = new Button(() =>
                 {
-                    CreateSteamManagerScript();
+                    CreateSteamManagerScript(cfg.appId);
                     Rebuild();
                 });
                 BuildPipelineUIStyle.ApplyIconText(createMgrBtn, "📄 Create SteamManager.cs");
@@ -225,12 +227,12 @@ namespace Wagenheimer.BuildPipeline.Editor
             {
                 var upgradeMgrBtn = new Button(() =>
                 {
-                    CreateSteamManagerScript(managerPath);
+                    CreateSteamManagerScript(cfg.appId, managerPath);
                     Rebuild();
                 });
-                BuildPipelineUIStyle.ApplyIconText(upgradeMgrBtn, "⚡ Upgrade Editor Protection");
+                BuildPipelineUIStyle.ApplyIconText(upgradeMgrBtn, "⚡ Upgrade SteamManager");
                 upgradeMgrBtn.AddToClassList("bp-btn");
-                upgradeMgrBtn.tooltip = "Atualiza o SteamManager para silenciar erros de inicialização no Editor quando a Steam estiver fechada.";
+                upgradeMgrBtn.tooltip = "Atualiza o SteamManager: grava o App ID real no RestartAppIfNecessary e silencia erros de inicialização quando a Steam estiver fechada.";
                 mgrRow.Add(upgradeMgrBtn);
             }
             card.Add(mgrRow);
@@ -908,10 +910,20 @@ namespace Wagenheimer.BuildPipeline.Editor
             return null;
         }
 
-        private static void CreateSteamManagerScript(string existingPath = null)
+        private const string SteamAppIdPlaceholder = "__STEAM_APP_ID__";
+
+        private static void CreateSteamManagerScript(string appId, string existingPath = null)
         {
             try
             {
+                if (!uint.TryParse(appId?.Trim(), out uint parsedAppId) || parsedAppId == 0)
+                {
+                    EditorUtility.DisplayDialog("Steam App ID",
+                        "Configure o Steam App ID (número maior que zero) antes de gerar o SteamManager.cs. " +
+                        "Ele é gravado no RestartAppIfNecessary para relançar o jogo pela Steam quando o .exe for aberto direto.", "OK");
+                    return;
+                }
+
                 string filePath;
                 if (!string.IsNullOrEmpty(existingPath) && File.Exists(existingPath))
                 {
@@ -930,7 +942,7 @@ namespace Wagenheimer.BuildPipeline.Editor
                     filePath = Path.Combine(targetDir, "SteamManager.cs");
                 }
 
-                File.WriteAllText(filePath, SteamManagerTemplate);
+                File.WriteAllText(filePath, SteamManagerTemplate.Replace(SteamAppIdPlaceholder, parsedAppId.ToString()));
                 AssetDatabase.Refresh();
                 EditorUtility.DisplayDialog("SteamManager Configured",
                     $"SteamManager.cs written successfully to '{filePath}'.\n\nIncludes runtime auto-initialization before first scene and safe-mode protection for Editor/Sentry when Steam is closed.", "OK");
@@ -987,6 +999,9 @@ using Steamworks;
 [DisallowMultipleComponent]
 public class SteamManager : MonoBehaviour {
 #if !DISABLESTEAMWORKS
+    // Must match steam_appid.txt and the Build Pipeline Steam App ID.
+    private static readonly AppId_t SteamAppId = new AppId_t(__STEAM_APP_ID__);
+
     protected static SteamManager s_instance;
     protected static bool s_EverInitialized;
 
@@ -1028,7 +1043,9 @@ public class SteamManager : MonoBehaviour {
         }
 
         try {
-            if (SteamAPI.RestartAppIfNecessary((AppId_t)0)) {
+            // Real App ID: launching the executable outside Steam relaunches it through Steam.
+            // The steam_appid.txt at the project root makes this return false in the Editor.
+            if (SteamAPI.RestartAppIfNecessary(SteamAppId)) {
                 Application.Quit();
                 return;
             }
@@ -1044,7 +1061,8 @@ public class SteamManager : MonoBehaviour {
 #if UNITY_EDITOR
             Debug.LogWarning(""[Steamworks.NET] SteamAPI_Init() não pôde inicializar no Editor (verifique se o Steam está aberto e com licença do App ID). O jogo continuará normalmente sem Steam."", this);
 #else
-            Debug.LogError(""[Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information."", this);
+            // Warning, not error: the game keeps running without Steam (e.g. Steam not running or not logged in yet).
+            Debug.LogWarning(""[Steamworks.NET] SteamAPI_Init() failed. The game will continue without Steam features."", this);
 #endif
             return;
         }
