@@ -73,8 +73,14 @@ namespace Wagenheimer.BuildPipeline.Editor
             // deleting them here made the next compilation fail to create its folder.
             string output = Path.Combine("Temp", "CompileCheck", target.ToString());
             Directory.CreateDirectory(output);
+            // A Windows or Linux editor has no macOS IL2CPP player and Unity then reports the Mac module as missing.
+            // The C# being checked is the same, so compile it with Mono and restore the backend afterwards.
+            var backend = PlayerSettings.GetScriptingBackend(named);
+            bool useMono = target == BuildTarget.StandaloneOSX && backend == ScriptingImplementation.IL2CPP
+                           && Application.platform != RuntimePlatform.OSXEditor;
             try
             {
+                if (useMono) PlayerSettings.SetScriptingBackend(named, ScriptingImplementation.Mono2x);
                 // Set on PlayerSettings so removals apply too (extraScriptingDefines can only add).
                 PlayerSettings.SetScriptingDefineSymbols(named, defines.ToArray());
                 var result = PlayerBuildInterface.CompilePlayerScripts(
@@ -89,6 +95,7 @@ namespace Wagenheimer.BuildPipeline.Editor
             finally
             {
                 PlayerSettings.SetScriptingDefineSymbols(named, original.Split(';'));
+                if (useMono) PlayerSettings.SetScriptingBackend(named, backend);
             }
         }
     }
