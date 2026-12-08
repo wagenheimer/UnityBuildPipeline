@@ -482,6 +482,14 @@ every Wagenheimer overlay together (POOLS, console, RATE, SOCIAL, TRACK, ADS, BU
 
 Without Package Hub, set that key or define yourself. This overlay's own settings keep working; the shared switch only adds an "off".
 
+## Checking that every profile compiles
+
+`Tools > Wagenheimer > Build Pipeline > Check All Profiles Compile` compiles the player scripts of every profile with its real defines, without building. In batch mode:
+
+```
+Unity -batchmode -projectPath <game> -executeMethod Wagenheimer.BuildPipeline.Editor.ProfileCompileCheck.RunBatch -logFile check.log
+```
+
 ## 📄 License
 
 MIT License. Copyright (c) 2026 Cezar Wagenheimer.
