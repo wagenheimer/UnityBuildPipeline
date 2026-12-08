@@ -99,6 +99,41 @@ namespace Wagenheimer.BuildPipeline.Tests
             Assert.That(stack.For("CLI_Y").Single().layer, Is.EqualTo(DefineLayer.Cli));
         }
 
+        [TestCase(PlatformType.Windows64)]
+        [TestCase(PlatformType.macOS)]
+        [TestCase(PlatformType.Linux64)]
+        public void NonSteamDesktopProfileDisablesSteamworks(PlatformType platform)
+        {
+            var profile = new PublisherProfile(Publisher.BigFish, "Big Fish", platform) { id = "bf" };
+
+            var stack = DefineStackResolver.Resolve(null, profile, null, DefineEnvironment.AutoDefines(profile, true));
+
+            Assert.That(stack.Has(DefineEnvironment.DisableSteamworksDefine), Is.True);
+        }
+
+        [Test]
+        public void SteamProfileNeverKeepsDisableSteamworks()
+        {
+            var profile = new PublisherProfile(Publisher.Steam, "Steam", PlatformType.Windows64) { id = "steam" };
+            profile.scriptingDefines = new List<string> { "DISABLESTEAMWORKS" };
+
+            var stack = DefineStackResolver.Resolve(null, profile, new[] { "DISABLESTEAMWORKS" },
+                DefineEnvironment.AutoDefines(profile, true));
+
+            Assert.That(stack.Has(DefineEnvironment.DisableSteamworksDefine), Is.False);
+            Assert.That(stack.Removed, Does.Contain(DefineEnvironment.DisableSteamworksDefine));
+        }
+
+        [Test]
+        public void MobileProfilesAndProjectsWithoutSteamworksGetNoSteamDefine()
+        {
+            var ios = new PublisherProfile(Publisher.iOSFull, "iOS", PlatformType.iOS) { id = "ios" };
+            var desktop = new PublisherProfile(Publisher.BigFish, "Big Fish", PlatformType.Windows64) { id = "bf" };
+
+            Assert.That(DefineEnvironment.AutoDefines(ios, true), Is.Empty);
+            Assert.That(DefineEnvironment.AutoDefines(desktop, false), Is.Empty);
+        }
+
         [Test]
         public void CliAddOverridesAProfileRemovalAndIsReported()
         {

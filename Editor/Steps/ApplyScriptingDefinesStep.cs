@@ -40,7 +40,7 @@ namespace Wagenheimer.BuildPipeline.Editor
                 named.TargetName);
 
             foreach (var define in auto)
-                context.Log($"Auto-added '{define.Symbol}' ({define.Reason}).");
+                context.Log($"Auto-{(define.Removes ? "removed" : "added")} '{define.Symbol}' ({define.Reason}).");
 
             context.ExtraData[StackKey] = stack;
             context.ExtraData[ProfileDefinesKey] = stack.Entries

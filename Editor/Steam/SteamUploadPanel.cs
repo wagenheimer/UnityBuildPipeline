@@ -1084,6 +1084,9 @@ public class SteamManager : MonoBehaviour {
         if (!m_bInitialized) return;
         SteamAPI.Shutdown();
     }
+#else
+    // Keeps callers compiling in builds without Steam (DISABLESTEAMWORKS).
+    public static bool Initialized => false;
 #endif
 }
 ";

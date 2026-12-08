@@ -68,11 +68,14 @@ namespace Wagenheimer.BuildPipeline.Editor
     {
         public readonly string Symbol;
         public readonly string Reason;
+        /// <summary>True when the pipeline takes the symbol out of the build instead of adding it.</summary>
+        public readonly bool Removes;
 
-        public AutoDefine(string symbol, string reason)
+        public AutoDefine(string symbol, string reason, bool removes = false)
         {
             Symbol = symbol;
             Reason = reason;
+            Removes = removes;
         }
     }
 
@@ -120,8 +123,15 @@ namespace Wagenheimer.BuildPipeline.Editor
                 if (string.IsNullOrWhiteSpace(auto.Symbol))
                     continue;
 
-                stack.Entries.Add(new DefineStackEntry { symbol = auto.Symbol.Trim(), layer = DefineLayer.Auto, source = auto.Reason ?? "pipeline" });
-                additions.Add(auto.Symbol.Trim());
+                string symbol = auto.Symbol.Trim();
+                stack.Entries.Add(new DefineStackEntry { symbol = symbol, layer = DefineLayer.Auto, removes = auto.Removes, source = auto.Reason ?? "pipeline" });
+                if (auto.Removes)
+                {
+                    // Wins over globals, presets and profile; only an explicit -defines (CLI) can put it back.
+                    additions.RemoveAll(added => string.Equals(added, symbol, StringComparison.OrdinalIgnoreCase));
+                    removals.Add(symbol);
+                }
+                else additions.Add(symbol);
             }
 
             var cliAdds = new List<string>();

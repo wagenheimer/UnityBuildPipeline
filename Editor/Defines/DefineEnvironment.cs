@@ -22,20 +22,37 @@ namespace Wagenheimer.BuildPipeline.Editor
             return DefineStackResolver.Split(new[] { PlayerSettings.GetScriptingDefineSymbols(named) }).ToList();
         }
 
+        /// <summary>Steamworks.NET (and its SteamManager) compile to nothing with this symbol.</summary>
+        public const string DisableSteamworksDefine = "DISABLESTEAMWORKS";
+
         /// <summary>
-        /// Defines the pipeline injects for a profile. Today: UnityNativeSocial's Steam define on Steam profiles,
-        /// only when Steamworks.NET is in the project (so non-Steam projects never get an unused symbol).
+        /// Defines the pipeline injects for a profile, only when Steamworks.NET is in the project (so non-Steam
+        /// projects never get an unused symbol): Steam profiles get UnityNativeSocial's Steam define and never
+        /// DISABLESTEAMWORKS; other desktop profiles get DISABLESTEAMWORKS.
         /// </summary>
-        public static List<AutoDefine> AutoDefines(PublisherProfile profile)
+        public static List<AutoDefine> AutoDefines(PublisherProfile profile) =>
+            AutoDefines(profile, profile != null && IsSteamworksPresent());
+
+        public static List<AutoDefine> AutoDefines(PublisherProfile profile, bool steamworksPresent)
         {
             var result = new List<AutoDefine>();
-            if (profile != null && profile.isSteam && IsSteamworksPresent())
+            if (profile == null || !steamworksPresent)
+                return result;
+
+            if (profile.isSteam)
             {
                 bool declared = DefineStackResolver.Split(profile.scriptingDefines)
                     .Any(define => string.Equals(define, PublisherProfile.NativeSocialSteamDefine, StringComparison.OrdinalIgnoreCase));
 
                 if (!declared)
                     result.Add(new AutoDefine(PublisherProfile.NativeSocialSteamDefine, "pipeline: perfil Steam + Steamworks.NET instalado"));
+
+                result.Add(new AutoDefine(DisableSteamworksDefine, "pipeline: perfil Steam precisa do Steamworks", removes: true));
+            }
+            else if (profile.platform.ToBuildTargetGroup() == BuildTargetGroup.Standalone)
+            {
+                // Without this the SteamManager runs in store builds, misses steam_api and quits the game on launch.
+                result.Add(new AutoDefine(DisableSteamworksDefine, "pipeline: perfil desktop que não é Steam"));
             }
 
             return result;
