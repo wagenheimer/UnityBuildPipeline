@@ -9,3 +9,18 @@ Never put an emoji/symbol inline at the start of a `Button.text` (or a lone `Lab
 - A package documents its defines in its own `package.json` → `"wagenheimer": { "defines": [...] }` (schema in README ▸ Defines). Never hard-code another package's symbols here.
 - New window content is a section (`BuildPipelineSections` + `BuildPipelineWindow.CreateSection`), not a new `EditorWindow`. `WindowSectionsSmokeTests` builds every section; keep it green.
 - Validate without opening Unity: compile with the harness (netstandard2.1 + Unity 6 managed DLLs), then run the EditMode suite in a throwaway project that references this package with `file:`.
+
+
+## Shader warmup (hitches, ANR, "App Hang" inside shader compilation)
+
+Do not write custom warmup code: Unity 6000.5+ has it built in (Project Settings > Graphics > Collection Startup Behavior).
+This package only automates it. Code: `Editor/Shaders/`. Options: `ProjectSettings/WagenheimerShaderWarmup.asset`,
+edited in Project Settings > Wagenheimer > Shader Warmup (menu Tools/Wagenheimer/Build Pipeline/Shader Warmup...).
+
+- `automate` off (default): builds are untouched.
+- Development build + `recordInDevelopmentBuilds`: startup action = Begin Trace, saved to `Assets/ShaderTraces`.
+- Otherwise: startup action = Warmup with the `.graphicsstate` assets matching the platform and its graphics APIs.
+- GraphicsSettings is restored after the build. A diff in `GraphicsSettings.asset` means a build was interrupted; reopen the project.
+- Recording needs a real device, Development Build + Autoconnect Profiler, and someone playing the content. The Editor cannot record for a device.
+- One recording per platform + graphics API + quality level. Android Vulkan and OpenGL ES 3 are separate.
+- To enable in a project: turn on `automate`, record, commit the `.graphicsstate` files. Never invent or hand-edit them.

@@ -638,3 +638,7 @@ number appears in `ProjectBuildConfig.catalog.json` under `validation`.
 [I2 Localization](https://github.com/wagenheimer/UnityI2Localization)
 
 Explore every project at **[wagenheimer.com/opensource](https://wagenheimer.com/opensource)**.
+
+## Shader warmup
+
+Automates Unity's built-in startup warmup (Unity 6000.5+): development builds record graphics states, release builds warm them up. Open **Tools → Wagenheimer → Build Pipeline → Shader Warmup...** for the options and the step-by-step guide. Details for AI agents are in `AGENTS.md`.
