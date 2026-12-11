@@ -145,6 +145,10 @@ namespace Wagenheimer.BuildPipeline.Editor
 
             var remove = new Button(() =>
             {
+                if (!EditorUtility.DisplayDialog("Remover preset",
+                        $"Remover este preset de defines? Usado por {uses} perfil(is).", "Remover", "Cancelar"))
+                    return;
+                Undo.RecordObject(config, "Remove define preset");
                 config.definePresets.Remove(preset);
                 Save(config, true);
             })

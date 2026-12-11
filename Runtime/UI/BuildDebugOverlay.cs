@@ -190,10 +190,12 @@ namespace Wagenheimer.BuildPipeline
             if (ApplyGlobalVisibility())
                 return;
 
+#if ENABLE_LEGACY_INPUT_MANAGER // legacy Input throws when only the new Input System is on
             if (Input.GetKeyDown(toggleKey))
             {
                 SetOpen(!_isOpen);
             }
+#endif
 
             if (_isOpen && Time.unscaledTime - _lastRefreshTime >= RefreshInterval)
             {
