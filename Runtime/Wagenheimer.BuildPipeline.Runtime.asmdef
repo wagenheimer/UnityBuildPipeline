@@ -3,7 +3,8 @@
   "rootNamespace": "Wagenheimer.BuildPipeline",
   "references": [
     "Unity.2D.Sprite",
-    "Unity.2D.Tilemap"
+    "Unity.2D.Tilemap",
+    "Wagenheimer.DebugKit"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
@@ -14,6 +15,12 @@
   "defineConstraints": [
     "WAGENHEIMER_BUILDPIPELINE"
   ],
-  "versionDefines": [],
+  "versionDefines": [
+    {
+      "name": "com.wagenheimer.debugkit",
+      "expression": "1.0.0",
+      "define": "WAGENHEIMER_DEBUGKIT"
+    }
+  ],
   "noEngineReferences": false
 }

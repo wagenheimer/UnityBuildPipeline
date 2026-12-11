@@ -4,7 +4,8 @@
   "references": [
     "Wagenheimer.BuildPipeline.Runtime",
     "Wagenheimer.PackageHub.Editor",
-    "Wagenheimer.BuildPipeline.InstallGuard"
+    "Wagenheimer.BuildPipeline.InstallGuard",
+    "Wagenheimer.DebugKit"
   ],
   "includePlatforms": [
     "Editor"
@@ -17,6 +18,12 @@
   "defineConstraints": [
     "WAGENHEIMER_BUILDPIPELINE"
   ],
-  "versionDefines": [],
+  "versionDefines": [
+    {
+      "name": "com.wagenheimer.debugkit",
+      "expression": "1.0.0",
+      "define": "WAGENHEIMER_DEBUGKIT"
+    }
+  ],
   "noEngineReferences": false
 }
