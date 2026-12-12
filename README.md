@@ -1,6 +1,6 @@
 # Unity Build Pipeline (`com.wagenheimer.buildpipeline`)
 
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=flat&logo=buymeacoffee&logoColor=000000)](https://buymeacoffee.com/)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=flat&logo=buymeacoffee&logoColor=000000)](https://buymeacoffee.com/wagenheimer)
 
 A modular, multi-project build automation pipeline for Unity. Designed for multi-store portfolio game development, featuring publisher presets, language matrix generation, post-processing hooks, a modern UI Toolkit interface, and 100% headless automation via Unity CLI and PowerShell.
 
