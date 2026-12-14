@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.9.0] - 2026-12-14
+
+### Added
+- `DevicePsoTracer` (runtime, define `WAGENHEIMER_PSO_UPLOAD` em conjunto com `WAGENHEIMER_PSO_TRACE`): depois de salvar a colecao, envia opcionalmente o `.graphicsstate` e o `Player.log` (se existir) para `POST /api/runtime-artifacts` do AppDeployHub Forge via `UnityWebRequest` multipart (timeout 20 s, 1 retry, logs claros, sem travar o jogo). A URL, a API key e o app vem de um TextAsset gerado no build (`Resources/ForgePsoUploadConfig`, chaves `WAGENHEIMER_PSO_UPLOAD_URL/KEY/APP`); se faltar alguma, apenas loga e nao envia. Permite coletar PSO em iPad instalado pelo TestFlight, sem USB/Xcode.
+
+
 ## [3.8.1] - 2026-12-14
 
 ### Changed
@@ -13,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [3.8.0] - 2026-12-13
 
 ### Added
-- `ShaderCompileMonitor` (runtime): mede tempo de frame por janela de loading, marca frames de engasgo (> 50 ms) e resume cada transicao de cena. Baseado em tempo de frame, nao em `ProfilerRecorder` — medido que o recorder de marcador nao zera por frame e produz contagem falsa.
+- `ShaderCompileMonitor` (runtime): mede tempo de frame por janela de loading, marca frames de engasgo (> 50 ms) e resume cada transicao de cena. Baseado em tempo de frame, nao em `ProfilerRecorder` ÔÇö medido que o recorder de marcador nao zera por frame e produz contagem falsa.
 - `LoadingWarmupWindow` (runtime): janela de settle que mantem a cena recem-carregada desenhando atras do overlay preto ate os frames pararem de engasgar. Caminho util para APIs sem PSO (OpenGL ES, D3D11, WebGL) e rede de seguranca onde ha PSO.
 - `ShaderInventoryReport` (Editor > Shaders): fecha o conjunto de materiais/shaders por cena de build sem abrir cena e escreve `Docs/ShaderInventory.md` + `.csv`, para decidir strip e ordem de aquecimento.
 - `Tools/capture-android-log.ps1`: abre o app instalado, captura logcat + `Player.log` do aparelho e resume as linhas de warm-up.
@@ -24,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Notas de versao
 - `GraphicsStateCollection`: `UnityEngine.Rendering` no 6000.7; era `UnityEngine.Experimental.Rendering` no 6000.3.
-- `DEVELOPMENT_BUILD` esta deprecado como diretiva (`UAC0009`) no 6000.7 — use `Debug.isDebugBuild` em runtime.
+- `DEVELOPMENT_BUILD` esta deprecado como diretiva (`UAC0009`) no 6000.7 ÔÇö use `Debug.isDebugBuild` em runtime.
 - `ProfilerRecorder` de marcador nao zera por frame: nao serve para contar "compilou neste frame".
 
 ## [3.7.2] - 2026-12-13
@@ -112,22 +118,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- install guard: a zero-reference editor assembly that runs before the rest of the package. It adds the global define `WAGENHEIMER_BUILDPIPELINE` to every build target group, or, when the game still has its own `GameConfig.cs`, asks to migrate, runs `Tools/migrate-legacy-project.ps1 -Apply` from the editor and only then adds the define. Menu: **Tools ▸ Wagenheimer ▸ Build Pipeline ▸ Migrate Legacy GameConfig...**
+- install guard: a zero-reference editor assembly that runs before the rest of the package. It adds the global define `WAGENHEIMER_BUILDPIPELINE` to every build target group, or, when the game still has its own `GameConfig.cs`, asks to migrate, runs `Tools/migrate-legacy-project.ps1 -Apply` from the editor and only then adds the define. Menu: **Tools Ôû© Wagenheimer Ôû© Build Pipeline Ôû© Migrate Legacy GameConfig...**
 - `WAGENHEIMER_BUILDPIPELINE` is declared in `package.json` and protected: profile/preset/CLI removals (`!WAGENHEIMER_BUILDPIPELINE`) are ignored
 - auto-fix for more validator findings: required package define missing (adds it), forbidden define present (adds `!X`), ATT define on a non-iOS profile, language locked to AutoDetect, profile without name, publisher/platform mismatch, Steam-looking profile not flagged as Steam. Each *Corrigir* button explains what it does in its tooltip
-- health bar: **🔧 Auto-fix N** chip applies every unambiguous fix at once (with Undo)
+- health bar: **­ƒöº Auto-fix N** chip applies every unambiguous fix at once (with Undo)
 - `package.json` declares the `GameConfig`/`Publisher`/`GameLanguage`/`GameVersion` migration, so PackageHub's script conflict check hands those to the migration wizard instead of deleting the game's copy
 
 ### Changed
 - **Breaking (needs the define):** the Runtime, Editor and Tests assemblies now have `defineConstraints: ["WAGENHEIMER_BUILDPIPELINE"]`, so a legacy game keeps compiling right after the install and the guard can migrate it. Projects already on the package must have the define before they get this change (the guard alone adds it in a release without the constraint)
 
 ### Fixed
-- the *Matriz & validação* tab validated without the define registry: the header showed define-rule warnings (e.g. `AMAZON_STORE` required for the Amazon profiles) that the tab listed as 0, with no fix button
+- the *Matriz & valida├º├úo* tab validated without the define registry: the header showed define-rule warnings (e.g. `AMAZON_STORE` required for the Amazon profiles) that the tab listed as 0, with no fix button
 - `GameConfig.cursorTexture` reads the legacy `CursorTexture` value (`FormerlySerializedAs`)
 - `migrate-legacy-project.ps1` is saved with a UTF-8 BOM: Windows PowerShell 5.1 read it as cp1252 and garbled every accented message and the comments it writes into the generated `<Game>Config` subclass
 
 ### Changed
-- menu: the package's items now sit on a fixed alphabetical slot under **Tools ▸ Wagenheimer** (Package Hub first, Check for Updates last); internal order unchanged
+- menu: the package's items now sit on a fixed alphabetical slot under **Tools Ôû© Wagenheimer** (Package Hub first, Check for Updates last); internal order unchanged
 
 ## [2.19.1] - 2026-11-13
 
@@ -162,13 +168,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.16.0] - 2026-11-05
 
 ### Added
-- Steam ▸ **Steam Auto-Cloud** card: declares the save folder per OS and renders the exact Steamworks table
+- Steam Ôû© **Steam Auto-Cloud** card: declares the save folder per OS and renders the exact Steamworks table
   (one WinAppDataRoaming Root Path + macOS/Linux Root Overrides with "Replace path") with copy-to-clipboard.
 - `SteamAutoCloudPlanner`: checks that split the save in the cloud (empty folders, Unity's macOS
   `persistentDataPath` flip-flop, bundle-id folder, `~/Library/Caches`, broad pattern, Windows-invalid characters
-  in the namespace, different leaf per OS) — shown in the card and in `ValidateProfiles`/pre-build gate as warnings.
+  in the namespace, different leaf per OS) ÔÇö shown in the card and in `ValidateProfiles`/pre-build gate as warnings.
 - "Check this machine": probes the declared folder on the OS running the Editor and lists the matching save files.
-- README ▸ Steam Auto-Cloud: the game-side path pattern, the Steamworks rows and the `testappcloudpaths` test.
+- README Ôû© Steam Auto-Cloud: the game-side path pattern, the Steamworks rows and the `testappcloudpaths` test.
 
 ## [2.15.7] - 2026-11-09
 
@@ -272,10 +278,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.7.0] - 2026-11-03
 
 ### Added
-- Clean `gameFolderName` in Project Identity with auto-generate buttons (`⚡ Auto (Clean)` and `⚡ PascalCase`) to sanitize names into clean directory paths.
+- Clean `gameFolderName` in Project Identity with auto-generate buttons (`ÔÜí Auto (Clean)` and `ÔÜí PascalCase`) to sanitize names into clean directory paths.
 - Token `{GameFolder}` and `{CleanGameName}` support across all profile output paths.
-- Dedicated `📂 Open Folder` buttons for each Steam depot (Windows, macOS, Linux) and next to SteamCmd executable path.
-- `🔄 Sync Paths with Steam Profiles` button in Steam Depots card to automatically synchronize depot content roots with resolved Steam profiles.
+- Dedicated `­ƒôé Open Folder` buttons for each Steam depot (Windows, macOS, Linux) and next to SteamCmd executable path.
+- `­ƒöä Sync Paths with Steam Profiles` button in Steam Depots card to automatically synchronize depot content roots with resolved Steam profiles.
 - Automatic silent depot path detection when opening the Steam tab.
 
 ### Changed
@@ -293,8 +299,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - botao **Testar pasta** no perfil: cria a pasta se necessario, grava um arquivo temporario e confere permissao, disco livre, caminho e caracteres invalidos
-- previa da saida em camadas (raiz → subpasta → plataforma Steam → pasta base) e exemplo da pasta do proximo build
-- botoes **Testar raiz** e **Abrir raiz** para as raizes de Windows e macOS em Projeto → Raizes de saida
+- previa da saida em camadas (raiz ÔåÆ subpasta ÔåÆ plataforma Steam ÔåÆ pasta base) e exemplo da pasta do proximo build
+- botoes **Testar raiz** e **Abrir raiz** para as raizes de Windows e macOS em Projeto ÔåÆ Raizes de saida
 
 ### Changed
 - cartao **Saida** separado do cartao de **Zip**, com rotulos e explicacoes mais claras
@@ -338,37 +344,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.0.2] - 2026-11-02
 
 ### Added
-- Perfis: categoria dedicada '🎮 Steam' agrupando builds Windows, macOS e Linux da Steam com ícone de plataforma.
-- Perfis: contadores de perfis visíveis e ocultos por categoria e no resumo da lista.
-- Perfis: botões '👁 Exibir todos' e '🙈 Ocultar todos' para gerenciar visibilidade de perfis em lote.
-- Steam: toggle principal 'Steam Ativado (S/N)' para silenciar alertas de SDKs quando o jogo não usa Steam.
-- Steam: checklist e diagnóstico com 1 clique (instalação do Steamworks.NET via UPM, criação e sincronização do steam_appid.txt, geração do SteamManager.cs e injeção na cena inicial).
-- Steam: atalhos rápidos para o painel do parceiro Steamworks (App Admin, SteamPipe Builds, Achievements & Stats).
+- Perfis: categoria dedicada '­ƒÄ« Steam' agrupando builds Windows, macOS e Linux da Steam com ├¡cone de plataforma.
+- Perfis: contadores de perfis vis├¡veis e ocultos por categoria e no resumo da lista.
+- Perfis: bot├Áes '­ƒæü Exibir todos' e '­ƒÖê Ocultar todos' para gerenciar visibilidade de perfis em lote.
+- Steam: toggle principal 'Steam Ativado (S/N)' para silenciar alertas de SDKs quando o jogo n├úo usa Steam.
+- Steam: checklist e diagn├│stico com 1 clique (instala├º├úo do Steamworks.NET via UPM, cria├º├úo e sincroniza├º├úo do steam_appid.txt, gera├º├úo do SteamManager.cs e inje├º├úo na cena inicial).
+- Steam: atalhos r├ípidos para o painel do parceiro Steamworks (App Admin, SteamPipe Builds, Achievements & Stats).
 
 ## [2.0.1] - 2026-11-02
 
 ### Added
-- Botão no editor para migrar keystore Android local para o cofre do AppDeployHub com validação de leitura (round-trip) e chaveamento automático.
+- Bot├úo no editor para migrar keystore Android local para o cofre do AppDeployHub com valida├º├úo de leitura (round-trip) e chaveamento autom├ítico.
 
 ## [2.0.0] - 2026-11-02
 
 ### Added
-- One Build Pipeline window with a sidebar (Build · History · Profiles · Defines · Languages · Project · Signing · Steam · CLI & Forge) and an always-visible health bar.
+- One Build Pipeline window with a sidebar (Build ┬À History ┬À Profiles ┬À Defines ┬À Languages ┬À Project ┬À Signing ┬À Steam ┬À CLI & Forge) and an always-visible health bar.
 - Per-profile language: Auto or Locked (folder suffix, `GameConfig.IsLanguageLocked`), plus a one-off override per build; the batch builds a locked profile once.
-- Defines center: layered stack per profile (globals, presets, profile, auto, CLI), find usages in code (`#if`, `[Conditional]`, asmdef constraints/versionDefines, csc.rsp) with click-to-open, dead/orphan detection, code impact of removing a symbol and Free × Full code diff.
+- Defines center: layered stack per profile (globals, presets, profile, auto, CLI), find usages in code (`#if`, `[Conditional]`, asmdef constraints/versionDefines, csc.rsp) with click-to-open, dead/orphan detection, code impact of removing a symbol and Free ├ù Full code diff.
 - Define registry: packages declare their symbols and rules in `package.json` (`wagenheimer.defines`); the game declares its own in `ProjectBuildConfig.gameDefines`. Validator rules `define-required-missing`, `define-forbidden-present`, `define-undocumented`, `define-declared-twice`.
 - Detector for changes to the PlayerSettings global defines and the list of scripts that write them.
 - Explicit `PublisherProfile.isSteam` flag (migrated from the old name heuristic) and profile notes.
 - Android signing from the AppDeployHub vault (`/api/v1/vault`, per-machine API key).
 - Catalog schema 4 (language, Steam, notes, final defines, define stack, rule violations, globals, registry) and manifest fields `language`, `languageSource`, `defineStack`.
 - Build plan table before a batch and a confirmation dialog with the language source, final defines and broken rules.
-- Legacy migration: `Tools/migrate-legacy-project.ps1` (dry run by default, `-Apply` to change) moves a game off its own GameConfig.cs/GameConfigEditor.cs — game-only fields go to a generated `<Game>Config : GameConfig` subclass (values kept, `#if` blocks kept), other types of the old file are preserved, the asset script GUID is fixed, the old scripts are backed up and removed and the package is added to the manifest.
-- Migration assistant: on open, a project with a GameConfig but no ProjectBuildConfig is asked to migrate (nothing is created silently any more); the 1.x → 2.0 upgrade notes and the remaining checklist show in Project ▸ Migração and in the health bar.
+- Legacy migration: `Tools/migrate-legacy-project.ps1` (dry run by default, `-Apply` to change) moves a game off its own GameConfig.cs/GameConfigEditor.cs ÔÇö game-only fields go to a generated `<Game>Config : GameConfig` subclass (values kept, `#if` blocks kept), other types of the old file are preserved, the asset script GUID is fixed, the old scripts are backed up and removed and the package is added to the manifest.
+- Migration assistant: on open, a project with a GameConfig but no ProjectBuildConfig is asked to migrate (nothing is created silently any more); the 1.x ÔåÆ 2.0 upgrade notes and the remaining checklist show in Project Ôû© Migra├º├úo and in the health bar.
 
 ### Changed
 - Requires Unity 6 (6000.0).
 - `ProjectBuildConfig` is the single source of truth: one `BuildContextFactory` and one `DefineStackResolver` for the editor, CLI, catalog and UI. AppDeployHub.Forge no longer sends `-defines`/`-language`.
-- Menus unified under Tools ▸ Wagenheimer ▸ Build Pipeline; Profile Matrix, Define Presets and Steam Upload became window sections; the asset inspector is a summary with shortcuts.
+- Menus unified under Tools Ôû© Wagenheimer Ôû© Build Pipeline; Profile Matrix, Define Presets and Steam Upload became window sections; the asset inspector is a summary with shortcuts.
 - `-language` is a one-off override; `build.ps1`/`build.sh` only send it when given.
 
 ### Fixed
@@ -447,7 +453,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - chore(release): 1.39.1
 - chore(config): point the default keystore vault endpoint to wagenheimer.com
-- ﻿feat(variants): add game-specific build variants to the pipeline
+- ´╗┐feat(variants): add game-specific build variants to the pipeline
 - chore: add issue and pull request templates [skip ci]
 - chore: add issue/PR templates and ecosystem footer [skip ci]
 - docs: use a version placeholder for the install pin [skip ci]
@@ -467,7 +473,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Opening the Build Pipeline window no longer marks `ProjectBuildConfig` dirty: the GameConfig sync in
   `LegacyGameConfigMigrator` now only writes (and calls `SetDirty`) when a value actually differs, so the
   "Changes in memory" warning no longer appears on every open.
-- "View Changes" no longer reports a phantom `m_Name` diff (`ProjectBuildConfig` →
+- "View Changes" no longer reports a phantom `m_Name` diff (`ProjectBuildConfig` ÔåÆ
   `_BuildPipeline_DiffScratch_DELETE_ME`); the scratch copy's asset name is normalized before diffing.
 
 ## [1.39.0] - 2026-10-29
@@ -574,7 +580,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.32.0] - 2026-09-29
 
 ### Added
-- Steam Upload dashboard — build, generate VDFs, upload, history, import
+- Steam Upload dashboard ÔÇö build, generate VDFs, upload, history, import
 
 ## [1.31.0] - 2026-09-29
 
@@ -626,14 +632,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Default Build Language Selector**: Added `defaultLanguage` to `ProjectBuildConfig` and exposed a clean `Default Build Language` dropdown (defaulting to `Auto Detect`) in both `ProjectBuildConfigCustomEditor` and `BuildPipelineQuickBuildView`. Quick builds and single builds now use this target language.
-- **Modern Tag-Based Matrix Localizations UI**: Replaced raw, vertical 13-element `ReorderableList` in `ProjectBuildConfigCustomEditor` with a collapsible "Batch Matrix Languages (Optional)" section featuring interactive side-by-side toggle chips (`[✓ English]`, `[✓ German]`, etc.) with quick actions ("Select All", "Select None", "↺ Reset Presets") and an optional collapsed raw array for advanced customization.
+- **Modern Tag-Based Matrix Localizations UI**: Replaced raw, vertical 13-element `ReorderableList` in `ProjectBuildConfigCustomEditor` with a collapsible "Batch Matrix Languages (Optional)" section featuring interactive side-by-side toggle chips (`[Ô£ô English]`, `[Ô£ô German]`, etc.) with quick actions ("Select All", "Select None", "Ôå║ Reset Presets") and an optional collapsed raw array for advanced customization.
 - **Explanatory Guidance**: Added informative callouts explaining the distinction between modern multi-language `Auto Detect` builds and single fixed language builds.
 
 ## [1.23.0] - 2026-09-24
 ## [1.22.0] - 2026-09-24
 
 ### Changed
-- **Categorized Extra Settings**: Restructured the "Extra Settings & Options" inspector card into two logical sub-groups: "🛠 Development & Testing Tools" (`LevelEditor`, `LogLevelsInfo`, `UseOnlyEditorPlayer`) and "🌍 Features & Localization" (`CanChangeLanguage`, `ExternalTranslation`, `NoCustomCursor`, `FreeToPlay`).
+- **Categorized Extra Settings**: Restructured the "Extra Settings & Options" inspector card into two logical sub-groups: "­ƒøá Development & Testing Tools" (`LevelEditor`, `LogLevelsInfo`, `UseOnlyEditorPlayer`) and "­ƒîì Features & Localization" (`CanChangeLanguage`, `ExternalTranslation`, `NoCustomCursor`, `FreeToPlay`).
 - **Descriptive Explanations**: Added permanent, clear descriptive subtitles under each setting and comprehensive field `[Tooltip]` attributes in `GameConfig.cs` detailing exact runtime behaviors, logging destinations, and developer workflows.
 
 ## [1.21.0] - 2026-09-24
@@ -674,7 +680,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - **Tab Bar Layout Stability**: Removed problematic `flex-basis: 0` and `justify-content: space-between` from `.bp-tab-bar` and `.bp-tab-button` USS rules, which caused Yoga layout engine in Unity to collapse all tab buttons to 0px width and overlap labels in the center. Enforced inline C# layout parameters (`FlexDirection.Row`, `flexGrow = 1`, `flexShrink = 0`, `height = 32`) to guarantee flawless horizontal distribution.
-- **Save & Discard Status Bar Robustness**: Refactored `CreateSaveStatusBar` to instantiate `↺ Discard Changes` and `💾 Save to Disk` as permanent UI elements with instantaneous display toggling instead of recreating DOM nodes every polling cycle, eliminating any possibility of UI flicker or dropped click events.
+- **Save & Discard Status Bar Robustness**: Refactored `CreateSaveStatusBar` to instantiate `Ôå║ Discard Changes` and `­ƒÆ¥ Save to Disk` as permanent UI elements with instantaneous display toggling instead of recreating DOM nodes every polling cycle, eliminating any possibility of UI flicker or dropped click events.
 
 ## [1.16.1] - 2026-09-24
 
@@ -684,7 +690,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.16.0] - 2026-09-24
 
 ### Added
-- **Discard Changes Action**: Added `↺ Discard Changes` button with safety confirmation dialog to the unsaved changes warning bar. Allows instant reverting of in-memory modifications and reloading pristine assets from disk via `AssetDatabase.ImportAsset`.
+- **Discard Changes Action**: Added `Ôå║ Discard Changes` button with safety confirmation dialog to the unsaved changes warning bar. Allows instant reverting of in-memory modifications and reloading pristine assets from disk via `AssetDatabase.ImportAsset`.
 - **Live Reactive Save Status Bar**: Save status bar now tracks multiple assets simultaneously (`ProjectBuildConfig` and `GameConfig`) and auto-refreshes state dynamically every 500ms using UI Toolkit scheduling.
 - **Dedicated Project Config View (`BuildPipelineConfigView`)**: Replaced raw inspector embedding with a dedicated clean UI Toolkit view. Eliminates redundant "Open Window" buttons, duplicate Quick Build runners, and nested cards inside the main window.
 
@@ -707,7 +713,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **UI Toolkit In-Game Overlay (`BuildDebugOverlay`)**: Fully migrated the runtime debug HUD from legacy IMGUI (`OnGUI()`) to native UI Toolkit (`UIDocument`).
   - Sleek dark-slate design system with draggable floating window and minimize controls.
-  - Interactive floating launcher badge (`🔨 BUILD DBG`) anchored at bottom-left.
+  - Interactive floating launcher badge (`­ƒö¿ BUILD DBG`) anchored at bottom-left.
   - Real-time Publisher and FullGame SKU verification with match/mismatch status banners.
   - Complete version and build code inspector (Application.version, GameVersion, AndroidBundleVersionCode, iOSBuildNumber).
   - Store package identifiers audit table with 1-click clipboard copy buttons.
@@ -783,7 +789,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - **Menu Hierarchy**: Consolidated all Build Pipeline editor menu items under `Tools > Wagenheimer > Build Pipeline` for clean grouping with other Wagenheimer packages.
-- **Update Window Redesign**: Complete visual overhaul of `UpdateAvailableWindow` with modern header banner, pill badges, version diff card, rich-text markdown release notes parser (`✦ Added`, `✔ Fixed`, `⚡ Changed`, styled bullets), and fixed scrollview text truncation.
+- **Update Window Redesign**: Complete visual overhaul of `UpdateAvailableWindow` with modern header banner, pill badges, version diff card, rich-text markdown release notes parser (`Ô£ª Added`, `Ô£ö Fixed`, `ÔÜí Changed`, styled bullets), and fixed scrollview text truncation.
 - **Multi-Version Release Notes**: Enhanced `ExtractVersionNotes` in `UpdateChecker` to extract notes across intermediate versions (e.g. 1.3.0 -> 1.6.1) and gracefully fallback to latest changelog section instead of showing empty notes.
 
 ## [1.5.0] - 2026-09-18
@@ -999,10 +1005,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **`GameConfig.CanRate`** � property migrated from the legacy per-project `GameConfig`
+- **`GameConfig.CanRate`** ´┐¢ property migrated from the legacy per-project `GameConfig`
   (rate/review prompt availability per store publisher), so legacy projects can delete their
   local `GameConfig`/`GameConfigEditor` and switch to the package without code changes.
-- **`Publisher.FourTheBalanceAndroidFull = 102`** � legacy publisher value preserved from the
+- **`Publisher.FourTheBalanceAndroidFull = 102`** ´┐¢ legacy publisher value preserved from the
   per-project enums; also moved `LegacyGames` back to its historical value `26` (matches the
   value serialized inside existing legacy `GameConfig.asset` files).
 
@@ -1016,9 +1022,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **`PlayerSettings.useMacAppStoreValidation=true` crashed locally-installed builds with "exit 173"**
-  � this Unity flag makes the app call `exit(173)` at launch whenever
+  ´┐¢ this Unity flag makes the app call `exit(173)` at launch whenever
   `Contents/_MASReceipt/receipt` is missing, which is always the case for a `.pkg` installed
-  directly (outside the real Mac App Store) � exactly the scenario used to QA a build before/without
+  directly (outside the real Mac App Store) ´┐¢ exactly the scenario used to QA a build before/without
   going through Apple's review. Apple does not require this flag for App Store acceptance; it's an
   optional, known-buggy anti-piracy convenience. `ApplyPlayerSettingsStep` now defaults it to `false`
   for every macOS build; opt back in per-profile via `PublisherProfile.macAppStoreValidation` or
@@ -1028,7 +1034,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **v1.1.3's Universal-architecture fix never actually applied on macOS** � it called
+- **v1.1.3's Universal-architecture fix never actually applied on macOS** ´┐¢ it called
   `PlayerSettings.SetArchitecture(NamedBuildTarget.Standalone, ...)`, but that API only affects
   iOS/tvOS/visionOS and is a silent no-op on macOS (confirmed against Unity's own docs after the
   fix shipped and Mac App Store uploads kept failing with error 90981). The macOS "Architecture"
@@ -1040,14 +1046,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **macOS/iOS build number could regress and get rejected by Apple (error 90061)** � a build
+- **macOS/iOS build number could regress and get rejected by Apple (error 90061)** ´┐¢ a build
   landed with `CFBundleVersion=1` after the CI-bumped build number was #15, because
   `ApplyPlayerSettingsStep`'s macOS fallback path assigned `gameConfig.iOSBuildNumber` (a field
   shared with iOS, not macOS-specific) verbatim without checking it against the value already
   loaded from `ProjectSettings.asset`. `ApplyPlayerSettingsStep` and
   `BuildCLI.ApplyVersionAndBuildNumberOverrides` now floor every computed/CLI-supplied build
   number against the current in-memory Android/iOS/macOS values, so none of them can go backwards.
-- **`CommandLineArgs` could keep stray wrapping quotes on a value** � CI wrappers that reconstruct
+- **`CommandLineArgs` could keep stray wrapping quotes on a value** ´┐¢ CI wrappers that reconstruct
   argv from a single `--args "..."` string (e.g. the `unity build` CLI) can forward a value with
   its shell-escaped quotes still attached (`"15"` instead of `15`), which silently fails
   `int.TryParse` downstream. Values are now unwrapped of a single pair of surrounding quotes.
@@ -1056,7 +1062,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **macOS builds now default to Universal architecture** � `ApplyPlayerSettingsStep` calls
+- **macOS builds now default to Universal architecture** ´┐¢ `ApplyPlayerSettingsStep` calls
   `PlayerSettings.SetArchitecture(NamedBuildTarget.Standalone, ...)` before every macOS build.
   Previously an arm64-only Player Settings config would build fine locally but get rejected by
   `altool` on Mac App Store upload (error 90981: "supports Apple silicon but not Intel-based Mac
@@ -1067,23 +1073,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **Machine-readable build manifest** � `-manifest <path>` writes a JSON summary
+- **Machine-readable build manifest** ´┐¢ `-manifest <path>` writes a JSON summary
   (`success`, `platform`, `profileId`, `defines`, `version`, `buildNumber`, `artifactPath`,
   `xcodeProjectPath`, `sizeBytes`, `errors`, `warnings`, `durationSeconds`). `BuildMatrix`
   writes an array of entries. Intended for external CI (AppDeployHub.Forge) instead of log scraping.
-- **Stable profile ids** � `PublisherProfile.id` + `-buildProfile <id>` / `-matrixProfiles "a,b,c"`
+- **Stable profile ids** ´┐¢ `PublisherProfile.id` + `-buildProfile <id>` / `-matrixProfiles "a,b,c"`
   so CI can select a profile without depending on the `Publisher` enum. `EffectiveId` falls back to
   the publisher name when `id` is empty.
-- **Compile-time build variants** � `PublisherProfile.scriptingDefines` + `-defines "A;B;C"` applied
+- **Compile-time build variants** ´┐¢ `PublisherProfile.scriptingDefines` + `-defines "A;B;C"` applied
   by the new `ApplyScriptingDefinesStep` and **restored** afterwards (also on build failure), so CI
   never leaves `ProjectSettings` dirty. Enables real Free/Full/Demo via `#if`.
-- **WebGL platform** � `PlatformType.WebGL` with target/target-group mapping and output-path
+- **WebGL platform** ´┐¢ `PlatformType.WebGL` with target/target-group mapping and output-path
   resolution; `PlatformTypeExtensions.IsGenericArtifact()` marks folder/site artifacts (no store upload).
-- **`Tools/build.sh`** � macOS/Linux headless runner that resolves the Editor from
+- **`Tools/build.sh`** ´┐¢ macOS/Linux headless runner that resolves the Editor from
   `ProjectVersion.txt` (Unity Hub layout), mirroring `Tools/build.ps1`.
 - **`-keystorePath` / `-keystoreAlias`** CLI args for the Android keystore (forces `LocalDisk` source);
   passwords still come from `ANDROID_KEYSTORE_PASS` / `ANDROID_KEYALIAS_PASS`. Lets CI inject a central keystore.
-- **ProjectSettings stays pristine on CI** � `ApplyPlayerSettingsStep` now snapshots and restores
+- **ProjectSettings stays pristine on CI** ´┐¢ `ApplyPlayerSettingsStep` now snapshots and restores
   `Android.bundleVersionCode` / `iOS.buildNumber` / `macOS.buildNumber` in its post step (also on build failure).
 
 ### Fixed
