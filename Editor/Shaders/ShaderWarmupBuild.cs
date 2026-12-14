@@ -14,7 +14,7 @@ namespace Wagenheimer.BuildPipeline.Editor
     /// development builds record graphics state collections, release builds warm up the matching ones.
     /// The project's values are restored after the build. See AGENTS.md, "Shader warmup".
     /// </summary>
-    internal sealed class ShaderWarmupBuild : IPreprocessBuildWithReport
+    internal sealed class ShaderWarmupBuild : IPreprocessBuildWithReport, IPostprocessBuildWithReport
     {
         private const string BackupKey = "Wagenheimer.ShaderWarmup.Backup";
 
@@ -90,10 +90,18 @@ namespace Wagenheimer.BuildPipeline.Editor
 
             settings.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.SaveAssets();
-            // Runs once the (synchronous) build returns, also when it fails.
+            // GUI: roda quando o build (sincrono) retorna, tambem quando falha.
             EditorApplication.delayCall += Restore;
 #endif
         }
+
+        /// <summary>
+        /// Restaura as configuracoes logo apos o build. Precisa existir: em `-batchmode -quit`
+        /// o <c>EditorApplication.delayCall</c> do preprocess **nunca executa**, e o projeto ficaria
+        /// com "Collection Startup Action = Trace" gravado, fazendo todo build seguinte tracear no
+        /// startup (medido: 10,8 s por frame) e brigando com qualquer trace manual.
+        /// </summary>
+        public void OnPostprocessBuild(BuildReport report) => RestoreInternal(true);
 
 #if UNITY_6000_5_OR_NEWER
         /// <summary>Every recording in the project, for any platform.</summary>
@@ -174,9 +182,12 @@ namespace Wagenheimer.BuildPipeline.Editor
         [InitializeOnLoadMethod]
         private static void RestoreAfterInterruptedBuild() => EditorApplication.delayCall += Restore;
 
-        private static void Restore()
+        private static void Restore() => RestoreInternal(false);
+
+        private static void RestoreInternal(bool force)
         {
-            if (UnityEditor.BuildPipeline.isBuildingPlayer || !EditorPrefs.HasKey(Key)) return;
+            if (!force && UnityEditor.BuildPipeline.isBuildingPlayer) return;
+            if (!EditorPrefs.HasKey(Key)) return;
 
             static UnityEngine.Object Load(string path) =>
                 string.IsNullOrEmpty(path) ? null : AssetDatabase.LoadMainAssetAtPath(path);

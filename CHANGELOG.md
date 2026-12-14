@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.8.0] - 2026-12-13
+
+### Added
+- `ShaderCompileMonitor` (runtime): mede tempo de frame por janela de loading, marca frames de engasgo (> 50 ms) e resume cada transicao de cena. Baseado em tempo de frame, nao em `ProfilerRecorder` — medido que o recorder de marcador nao zera por frame e produz contagem falsa.
+- `LoadingWarmupWindow` (runtime): janela de settle que mantem a cena recem-carregada desenhando atras do overlay preto ate os frames pararem de engasgar. Caminho util para APIs sem PSO (OpenGL ES, D3D11, WebGL) e rede de seguranca onde ha PSO.
+- `ShaderInventoryReport` (Editor > Shaders): fecha o conjunto de materiais/shaders por cena de build sem abrir cena e escreve `Docs/ShaderInventory.md` + `.csv`, para decidir strip e ordem de aquecimento.
+- `Tools/capture-android-log.ps1`: abre o app instalado, captura logcat + `Player.log` do aparelho e resume as linhas de warm-up.
+- `DevicePsoTracer` (runtime, define `WAGENHEIMER_PSO_TRACE`): grava uma `GraphicsStateCollection` no aparelho e salva em `Application.persistentDataPath`, para puxar com `adb pull`. Resolve o `m_TraceSavePath` nativo, que e' relativo e nao e' gravavel no Android. Salva sozinho apos `TraceSeconds` e em `OnApplicationPause`, entao force-stop nao perde o trace.
+
+### Corrigido
+- `ShaderWarmupBuild` nao restaurava as configuracoes em build `-batchmode -quit`: o `EditorApplication.delayCall` do `OnPreprocessBuild` nunca executava, entao `m_CollectionStartupAction` ficava gravado como **Trace** e todo build seguinte traceava no startup (medido: 10,8 s por frame) e conflitava com trace manual (`It is invalid to call GraphicsStateCollection::BeginTrace while a collection is currently tracing`). Agora a restauracao acontece em `IPostprocessBuildWithReport`, dentro do proprio build.
+
+### Notas de versao
+- `GraphicsStateCollection`: `UnityEngine.Rendering` no 6000.7; era `UnityEngine.Experimental.Rendering` no 6000.3.
+- `DEVELOPMENT_BUILD` esta deprecado como diretiva (`UAC0009`) no 6000.7 — use `Debug.isDebugBuild` em runtime.
+- `ProfilerRecorder` de marcador nao zera por frame: nao serve para contar "compilou neste frame".
+
 ## [3.7.2] - 2026-12-13
 
 ### Changed
