@@ -114,8 +114,8 @@ namespace Wagenheimer.BuildPipeline.Editor
 
             if (!string.IsNullOrEmpty(CustomOutputPath))
             {
-                ResolvedOutputFilePath = Path.GetFullPath(CustomOutputPath);
-                ResolvedOutputDirectory = Path.GetDirectoryName(ResolvedOutputFilePath);
+                ResolvedOutputFilePath = NormalizeSeparators(Path.GetFullPath(CustomOutputPath));
+                ResolvedOutputDirectory = NormalizeSeparators(Path.GetDirectoryName(ResolvedOutputFilePath));
                 return ResolvedOutputFilePath;
             }
 
@@ -192,7 +192,16 @@ namespace Wagenheimer.BuildPipeline.Editor
                     break;
             }
 
+            ResolvedOutputDirectory = NormalizeSeparators(ResolvedOutputDirectory);
+            ResolvedOutputFilePath = NormalizeSeparators(ResolvedOutputFilePath);
             return ResolvedOutputFilePath;
+        }
+
+        /// <summary>Subfolders are declared with '/' tokens; give consumers OS-native separators.</summary>
+        private static string NormalizeSeparators(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return path;
+            return path.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
         }
 
         public void Log(string msg) => Debug.Log($"<color=#3498db>[BuildPipeline]</color> {msg}");

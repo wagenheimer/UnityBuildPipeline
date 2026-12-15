@@ -123,10 +123,12 @@ namespace Wagenheimer.BuildPipeline.Tests
         }
 
         [Test]
-        public void NoGapWhenASteamProfileExists()
+        public void NoGapWhenEveryDesktopSteamProfileExists()
         {
-            var steam = new PublisherProfile(Publisher.Steam, "Steam", PlatformType.Windows64) { id = "steam" };
-            var config = Config(steam);
+            var windows = new PublisherProfile(Publisher.Steam, "Steam", PlatformType.Windows64) { id = "steam" };
+            var mac = new PublisherProfile(Publisher.Steam, "Steam (Mac)", PlatformType.macOS) { id = "steam-mac" };
+            var linux = new PublisherProfile(Publisher.Steam, "Steam (Linux)", PlatformType.Linux64) { id = "steam-linux" };
+            var config = Config(windows, mac, linux);
 
             Assert.IsEmpty(SteamProfileAdvisor.FindGaps(config));
         }

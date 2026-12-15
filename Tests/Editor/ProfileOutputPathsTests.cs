@@ -29,15 +29,15 @@ namespace Wagenheimer.BuildPipeline.Tests
         }
 
         [Test]
-        public void NonSteamProfilesKeepTheDeclaredFolder()
+        public void NonStoreProfilesKeepTheDeclaredFolder()
         {
-            var itch = new PublisherProfile(Publisher.ItchIO, "itch.io", PlatformType.Windows64)
+            var other = new PublisherProfile(Publisher.Default, "Other", PlatformType.Windows64)
             {
-                outputSubfolder = "Builds/Publishers/ItchIO/"
+                outputSubfolder = "Builds/Publishers/Other/"
             };
 
-            Assert.That(ProfileOutputPaths.EffectiveSubfolder(itch, PlatformType.Windows64),
-                Is.EqualTo("Builds/Publishers/ItchIO/"));
+            Assert.That(ProfileOutputPaths.EffectiveSubfolder(other, PlatformType.Windows64),
+                Is.EqualTo("Builds/Publishers/Other/"));
         }
 
         [Test]
@@ -110,6 +110,7 @@ namespace Wagenheimer.BuildPipeline.Tests
         {
             var steam = Steam();
             var config = Profiles.Config(null, steam);
+            config.gameFolderName = "MyGame";
             config.buildOutputRoot = Path.Combine(Path.GetTempPath(), "bp-output-test");
             config.macBuildOutputRoot = config.buildOutputRoot;
 
@@ -119,7 +120,7 @@ namespace Wagenheimer.BuildPipeline.Tests
                 windows.ResolveOutputPaths();
 
                 string expected = Path.GetFullPath(Path.Combine(
-                    config.buildOutputRoot, "Builds", "Publishers", "Steam", "Windows"));
+                    config.buildOutputRoot, "Builds", "Publishers", "Steam", "MyGame", "Windows"));
                 StringAssert.StartsWith(expected, windows.ResolvedOutputDirectory);
 
                 var linux = BuildContextFactory.Create(config, steam,
@@ -127,7 +128,7 @@ namespace Wagenheimer.BuildPipeline.Tests
                 linux.ResolveOutputPaths();
 
                 expected = Path.GetFullPath(Path.Combine(
-                    config.buildOutputRoot, "Builds", "Publishers", "Steam", "Linux"));
+                    config.buildOutputRoot, "Builds", "Publishers", "Steam", "MyGame", "Linux"));
                 StringAssert.StartsWith(expected, linux.ResolvedOutputDirectory);
             }
             finally

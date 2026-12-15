@@ -87,6 +87,7 @@ namespace Wagenheimer.BuildPipeline.Tests
                 outputSubfolder = "Builds/Publishers/Steam/"
             };
             var config = Profiles.Config(null, steam);
+            config.gameFolderName = "MyGame";
             config.buildOutputRoot = Path.Combine(Path.GetTempPath(), "bp-inspector-root");
             config.macBuildOutputRoot = config.buildOutputRoot;
 
@@ -96,7 +97,7 @@ namespace Wagenheimer.BuildPipeline.Tests
 
                 Assert.That(check.UsesPlatformFolder, Is.True);
                 Assert.That(check.PlatformFolder, Is.EqualTo("Linux"));
-                StringAssert.EndsWith(Path.Combine("Builds", "Publishers", "Steam", "Linux"), check.BaseFolder);
+                StringAssert.EndsWith(Path.Combine("Builds", "Publishers", "Steam", "MyGame", "Linux"), check.BaseFolder);
                 Assert.That(check.Details.Any(d => d.Contains("Automatic platform")), Is.True);
             }
             finally

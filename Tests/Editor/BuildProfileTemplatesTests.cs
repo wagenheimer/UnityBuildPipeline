@@ -20,7 +20,7 @@ namespace Wagenheimer.BuildPipeline.Tests
         public void IdAndOutputUseTheFreeFullMarker()
         {
             Assert.AreEqual("GoogleAndroidFull", BuildProfileTemplates.SuggestedId(Publisher.GoogleAndroidFree, true));
-            Assert.AreEqual("Builds/Publishers/iOSFree/Free/", BuildProfileTemplates.SuggestedOutput(Publisher.iOSFree, false));
+            Assert.AreEqual("Publishers/iOSFree/{GameFolder}/Free/", BuildProfileTemplates.SuggestedOutput(Publisher.iOSFree, false));
             Assert.AreEqual("iOS (Full)", BuildProfileTemplates.SuggestedDisplayName(Publisher.iOSFull, true));
             Assert.AreEqual("Google Play (Free)", BuildProfileTemplates.SuggestedDisplayName(Publisher.GoogleAndroidFree, false));
         }
