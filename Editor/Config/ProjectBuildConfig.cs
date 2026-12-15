@@ -84,6 +84,9 @@ namespace Wagenheimer.BuildPipeline.Editor
         [Header("Steam Upload")]
         public SteamUploadConfig steamUpload = new SteamUploadConfig();
 
+        [Tooltip("itch.io page (user/game) and butler channels, exported in the catalog for AppDeployHub.")]
+        public ItchUploadConfig itchUpload = new ItchUploadConfig();
+
         [Header("Steam Auto-Cloud (cross-platform saves)")]
         [Tooltip("Declares the save folder per OS. The Steam panel emits the exact Steamworks rows (Root Path + Root Overrides) and checks that the paths are deterministic.")]
         public SteamAutoCloudConfig autoCloud = new SteamAutoCloudConfig();

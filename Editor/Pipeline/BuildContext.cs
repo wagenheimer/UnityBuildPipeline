@@ -129,7 +129,9 @@ namespace Wagenheimer.BuildPipeline.Editor
             var needSplash = PublisherProfile != null && PublisherProfile.requiresSplash;
             var pubPrefix = needSplash ? $"{Publisher}_" : "";
 
-            bool isSteam = PublisherProfile != null && PublisherProfile.IsSteamProfile;
+            // Steam and itch.io desktop builds go straight into the fixed platform folder (Windows/Mac/Linux)
+            // that SteamPipe depots and butler channels point at.
+            bool isSteam = PublisherProfile != null && (PublisherProfile.IsSteamProfile || PublisherProfile.IsItchProfile);
 
             switch (Platform)
             {

@@ -54,6 +54,7 @@ namespace Wagenheimer.BuildPipeline.Editor
 
         /// <summary>Explicit Steam flag (drives the Steam section, define and cleanup).</summary>
         public bool isSteam;
+        public bool isItch;
 
         /// <summary>Scripting backend of the profile: "Mono2x" or "IL2CPP" (Forge shows it and warns on Windows IL2CPP on a Mac agent).</summary>
         public string scriptingBackend = "";
@@ -121,6 +122,25 @@ namespace Wagenheimer.BuildPipeline.Editor
         public List<BuildCatalogIssue> issues = new List<BuildCatalogIssue>();
     }
 
+    /// <summary>itch.io target exported for AppDeployHub: butler pushes each platform to user/game:channel.</summary>
+    [Serializable]
+    public sealed class BuildCatalogItchUpload
+    {
+        public bool enabled;
+        public string user = "";
+        public string game = "";
+        public string target = "";
+        public string pageUrl = "";
+        public string channelWindows = "";
+        public string channelMac = "";
+        public string channelLinux = "";
+
+        /// <summary>Visible itch.io profile id per platform; empty when the project has none for it.</summary>
+        public string profileWindows = "";
+        public string profileMac = "";
+        public string profileLinux = "";
+    }
+
     /// <summary>Steam deployment metadata exported for AppDeployHub / CI.</summary>
     [Serializable]
     public sealed class BuildCatalogSteamUpload
@@ -157,6 +177,7 @@ namespace Wagenheimer.BuildPipeline.Editor
         public BuildCatalogTracking tracking;
         public BuildCatalogValidation validation = new BuildCatalogValidation();
         public BuildCatalogSteamUpload steamUpload;
+        public BuildCatalogItchUpload itchUpload;
         public List<BuildCatalogProfile> profiles = new List<BuildCatalogProfile>();
 
         /// <summary>PlayerSettings scripting defines per target group the profiles use.</summary>
@@ -274,6 +295,25 @@ namespace Wagenheimer.BuildPipeline.Editor
                 };
             }
 
+            if (config?.itchUpload != null)
+            {
+                var itch = config.itchUpload;
+                catalog.itchUpload = new BuildCatalogItchUpload
+                {
+                    enabled = itch.itchEnabled,
+                    user = (itch.itchUser ?? "").Trim(),
+                    game = (itch.itchGame ?? "").Trim(),
+                    target = itch.Target,
+                    pageUrl = itch.PageUrl,
+                    channelWindows = itch.ChannelFor(PlatformType.Windows64),
+                    channelMac = itch.ChannelFor(PlatformType.macOS),
+                    channelLinux = itch.ChannelFor(PlatformType.Linux64),
+                    profileWindows = ItchProfileAdvisor.ProfileFor(config, PlatformType.Windows64)?.EffectiveId ?? "",
+                    profileMac = ItchProfileAdvisor.ProfileFor(config, PlatformType.macOS)?.EffectiveId ?? "",
+                    profileLinux = ItchProfileAdvisor.ProfileFor(config, PlatformType.Linux64)?.EffectiveId ?? ""
+                };
+            }
+
             // The linter result travels with the catalog so the dashboard can show it before queueing.
             foreach (var issue in BuildProfileValidator.Validate(config, catalog.tracking, registry))
             {
@@ -310,6 +350,7 @@ namespace Wagenheimer.BuildPipeline.Editor
                 languageMode = profile.languageMode.ToString(),
                 lockedLanguage = profile.IsLanguageLocked ? profile.lockedLanguage.ToString() : "",
                 isSteam = profile.isSteam,
+                isItch = profile.IsItchProfile,
                 scriptingBackend = profile.scriptingBackend.ToString(),
                 notes = profile.notes ?? "",
                 presetIds = (profile.definePresets ?? new List<string>())

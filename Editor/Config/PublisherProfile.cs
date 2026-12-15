@@ -72,6 +72,9 @@ namespace Wagenheimer.BuildPipeline.Editor
         /// <summary>True when this profile is a Steam build (explicit <see cref="isSteam"/> flag).</summary>
         public bool IsSteamProfile => isSteam;
 
+        /// <summary>True for itch.io profiles: DRM-free desktop builds pushed with butler, one channel per platform.</summary>
+        public bool IsItchProfile => publisher == Publisher.ItchIO && !isSteam;
+
         public bool IsLanguageLocked => languageMode == ProfileLanguageMode.Locked && lockedLanguage != GameLanguage.AutoDetect;
 
         /// <summary>

@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.10.0] - 2026-12-14
+
+### Added
+- Alvo **itch.io**: `ItchUploadConfig` em `ProjectBuildConfig.itchUpload` (usuário, slug da página e um canal do butler por plataforma: `windows`, `osx`, `linux`). Sem segredo no asset: a API key fica no cofre do AppDeployHub.
+- Seção **Distribute ▸ itch.io** na janela: colar a URL da página preenche usuário/slug, canais e o estado dos perfis por plataforma, com botão para criar os que faltam.
+- `ItchProfileAdvisor`: um perfil itch.io por plataforma desktop (`itch-windows`, `itch-mac`, `itch-linux`), copiando defines e bundle do perfil itch.io existente; macOS e Linux em Mono.
+- Catálogo: bloco `itchUpload` (destino `user/game`, URL, canais e o perfil de cada plataforma) e `isItch` em cada perfil, lidos pelo AppDeployHub para o `butler push`.
+- Tag `itch` nos perfis itch.io (regras de define).
+
+### Changed
+- Perfis itch.io agora geram em pasta fixa por plataforma, como os da Steam: `Publishers/ItchIO/{GameFolder}/Windows|Mac|Linux`, sem a subpasta datada. Assim cada canal do butler aponta sempre para a mesma pasta. Builds itch.io antigos ficam na pasta datada de antes.
 ## [3.9.1] - 2026-12-14
 
 ## [3.9.0] - 2026-12-14

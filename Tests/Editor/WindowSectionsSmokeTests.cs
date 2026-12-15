@@ -46,7 +46,8 @@ namespace Wagenheimer.BuildPipeline.Tests
         {
             BuildPipelineSections.Build, BuildPipelineSections.History, BuildPipelineSections.Profiles,
             BuildPipelineSections.Defines, BuildPipelineSections.Languages, BuildPipelineSections.Project,
-            BuildPipelineSections.Signing, BuildPipelineSections.Steam, BuildPipelineSections.Automation
+            BuildPipelineSections.Signing, BuildPipelineSections.Steam, BuildPipelineSections.Itch,
+            BuildPipelineSections.Automation
         };
 
         [Test]

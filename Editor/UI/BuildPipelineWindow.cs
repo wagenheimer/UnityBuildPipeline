@@ -19,6 +19,7 @@ namespace Wagenheimer.BuildPipeline.Editor
         public const string Project = "project";
         public const string Signing = "signing";
         public const string Steam = "steam";
+        public const string Itch = "itch";
         public const string Automation = "automation";
     }
 
@@ -50,6 +51,7 @@ namespace Wagenheimer.BuildPipeline.Editor
             new NavItem { Id = BuildPipelineSections.Project, Group = "CONFIGURE", Label = "⚙ Project", Tooltip = "GameConfig, build output roots, scenes, and archiving." },
             new NavItem { Id = BuildPipelineSections.Signing, Group = "CONFIGURE", Label = "🔐 Signing", Tooltip = "Android keystore: local file or AppDeployHub vault." },
             new NavItem { Id = BuildPipelineSections.Steam, Group = "DISTRIBUTE", Label = "🎮 Steam", Tooltip = "Steam profiles, depots, upload, and history." },
+            new NavItem { Id = BuildPipelineSections.Itch, Group = "DISTRIBUTE", Label = "🕹 itch.io", Tooltip = "itch.io page, butler channels and DRM-free desktop profiles." },
             new NavItem { Id = BuildPipelineSections.Automation, Group = "AUTOMATE", Label = "💻 CLI & Forge", Tooltip = "Headless CLI commands and JSON catalog for CI/Forge." },
         };
 
@@ -229,6 +231,7 @@ namespace Wagenheimer.BuildPipeline.Editor
                 case BuildPipelineSections.Project: return new BuildPipelineProjectSection(context).Root;
                 case BuildPipelineSections.Signing: return new BuildPipelineSigningSection(context).Root;
                 case BuildPipelineSections.Steam: return new SteamUploadPanel(context.Config, context.RebuildSection).Root;
+                case BuildPipelineSections.Itch: return new BuildPipelineItchSection(context).Root;
                 case BuildPipelineSections.Automation: return new BuildPipelineAutomationSection(context).Root;
                 default: return new BuildPipelineBuildSection(context).Root;
             }

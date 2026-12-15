@@ -381,6 +381,19 @@ public class DiscordNotificationStep : IPostBuildStep
 
 ---
 
+## 🕹 itch.io (DRM-free desktop builds)
+
+Window ▸ **Distribute ▸ itch.io**:
+
+1. Paste the page URL (e.g. `https://greensaucegames.itch.io/santas-holiday`) and click **Preencher**: it fills `itchUpload.itchUser` and `itchUpload.itchGame` and enables the target.
+2. Check the butler channels (defaults `windows`, `osx`, `linux`; itch.io tags the platform from these names).
+3. Click **Criar perfis** to add `itch-windows`, `itch-mac` and `itch-linux` (copies of your itch.io profile; macOS/Linux use Mono).
+
+itch.io profiles are not Steam profiles, so the pipeline adds `DISABLESTEAMWORKS` and the SteamManager never relaunches the game through Steam. Builds land in `Publishers/ItchIO/{GameFolder}/Windows|Mac|Linux`.
+
+The upload is done by AppDeployHub: it reads `itchUpload` from `ProjectBuildConfig.catalog.json` and runs
+`butler push <platform folder> user/game:channel --userversion <version>` with the API key from its vault. Nothing here stores the key.
+
 ## ☁️ Steam Auto-Cloud (cross-platform saves)
 
 Steam Auto-Cloud syncs files by **folder**, so a save is shared between Windows, macOS and Linux only when

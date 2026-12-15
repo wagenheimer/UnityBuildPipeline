@@ -19,6 +19,7 @@ namespace Wagenheimer.BuildPipeline.Editor
             tags.Add(profile.isFullGame ? "full" : "free");
             if (profile.isDemo) tags.Add("demo");
             if (profile.isSteam) tags.Add("steam");
+            if (profile.IsItchProfile) tags.Add("itch");
 
             switch (profile.platform)
             {

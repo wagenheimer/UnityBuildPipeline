@@ -17,10 +17,13 @@ namespace Wagenheimer.BuildPipeline.Editor
         public const string LinuxFolder = "Linux";
         public const string MacFolder = "Mac";
 
-        /// <summary>True when this profile gets an automatic platform subfolder (Steam desktop builds).</summary>
+        /// <summary>
+        /// True when this profile gets an automatic platform subfolder: Steam and itch.io desktop builds, where one
+        /// store gets Windows, Mac and Linux builds that must not overwrite each other.
+        /// </summary>
         public static bool UsesPlatformSubfolder(PublisherProfile profile, PlatformType platform) =>
             profile != null &&
-            profile.IsSteamProfile &&
+            (profile.IsSteamProfile || profile.IsItchProfile) &&
             platform is PlatformType.Windows64 or PlatformType.Windows32 or PlatformType.Linux64 or PlatformType.macOS;
 
         public static string PlatformFolder(PlatformType platform) => platform switch
@@ -61,12 +64,11 @@ namespace Wagenheimer.BuildPipeline.Editor
             if (!UsesPlatformSubfolder(profile, platform))
                 return subfolder;
 
-            // For Steam desktop profiles, ensure the game folder is inserted if not present
+            // For Steam/itch.io desktop profiles, ensure the game folder is inserted if not present
+            string storeFolder = profile.IsItchProfile ? "ItchIO" : "Steam";
             if (!string.IsNullOrEmpty(gameFolder) &&
                 !subfolder.Contains(gameFolder, StringComparison.OrdinalIgnoreCase) &&
-                (subfolder.EndsWith("Steam", StringComparison.OrdinalIgnoreCase) ||
-                 subfolder.EndsWith("Steam/", StringComparison.OrdinalIgnoreCase) ||
-                 subfolder.EndsWith("Steam\\", StringComparison.OrdinalIgnoreCase)))
+                subfolder.TrimEnd('/', '\\').EndsWith(storeFolder, StringComparison.OrdinalIgnoreCase))
             {
                 subfolder = AppendFolder(subfolder, gameFolder);
             }
