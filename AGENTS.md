@@ -24,3 +24,22 @@ edited in Project Settings > Wagenheimer > Shader Warmup (menu Tools/Wagenheimer
 - Recording needs a real device, Development Build + Autoconnect Profiler, and someone playing the content. The Editor cannot record for a device.
 - One recording per platform + graphics API + quality level. Android Vulkan and OpenGL ES 3 are separate.
 - To enable in a project: turn on `automate`, record, commit the `.graphicsstate` files. Never invent or hand-edit them.
+
+## Driving the build from an AI agent (Editor already open)
+
+A project folder holds one Unity Editor, so a batch-mode `BuildCLI.Build` cannot run while the user has the project open.
+Use `Editor/CLI/BuildPipelineApi.cs` through the Unity CLI instead — same path as the CLI (`BuildContextFactory.Create` → `BuildPipelineRunner.Execute`),
+plain-string arguments, JSON string results, never throws:
+
+```
+unity command script eval 'return Wagenheimer.BuildPipeline.Editor.BuildPipelineApi.ListProfiles();' --project-path .
+unity command script eval 'return Wagenheimer.BuildPipeline.Editor.BuildPipelineApi.UpsertProfile("publisher=Gamigo;from=Denda;name=Gamigo;language=German;full=true");' --project-path .
+unity command script eval 'return Wagenheimer.BuildPipeline.Editor.BuildPipelineApi.StartBuild("profile=Gamigo");' --project-path .
+unity command script eval 'return Wagenheimer.BuildPipeline.Editor.BuildPipelineApi.LastResult();' --project-path .
+```
+
+- `UpsertProfile` keys: `id`, `publisher`, `platform` (Windows64, Windows32/x86, macOS, Android, iOS, Linux64, WebGL), `from` (clone source), `name`, `full`, `demo`, `splash`, `language` (German/de locks it, `auto` unlocks), `output`, `notes`. Without `id` the match is publisher + platform.
+- `StartBuild` keys: `profile` (required), `platform`, `language` (one-off override), `cheat`, `development`, `levelEditor`, `logLevelsInfo`, `outputPath`. It returns `scheduled` at once; the build blocks the Editor (IL2CPP: many minutes). Poll `LastResult()` (`state` running → done). Do not set `--timeout` for the build itself; never enter Play mode meanwhile.
+- A profile is the source of truth: lock the language with `language=` on the profile (recorded in the manifest), not with a one-off override.
+- The pipeline leaves the profile's `Publisher`/`GameLanguage` in the GameConfig asset and a few PlayerSettings changed. Copy those files before and restore them after if the user keeps working in the Editor.
+- For a 32-bit Windows build create a second profile with `platform=Windows32` (`id=<name>-win32`); the package puts it in its own `Windows32` subfolder so it cannot overwrite the x64 build (older versions did not: also give it its own `output` template).

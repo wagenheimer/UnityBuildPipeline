@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `BuildPipelineApi`: configure profiles (`UpsertProfile`) and build (`StartBuild`/`LastResult`/`ListProfiles`) from an open Editor via `unity command script eval`, for AI agents; documented in AGENTS.md
+
+### Fixed
+- a `Windows32` profile of any publisher now builds into its own `Windows32` folder; before, only Steam/itch.io profiles did and a 32-bit build overwrote its x64 sibling in place
+
 ## [3.10.2] - 2026-12-15
 
 ### Fixed

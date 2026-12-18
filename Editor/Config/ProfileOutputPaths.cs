@@ -23,8 +23,11 @@ namespace Wagenheimer.BuildPipeline.Editor
         /// </summary>
         public static bool UsesPlatformSubfolder(PublisherProfile profile, PlatformType platform) =>
             profile != null &&
-            (profile.IsSteamProfile || profile.IsItchProfile) &&
-            platform is PlatformType.Windows64 or PlatformType.Windows32 or PlatformType.Linux64 or PlatformType.macOS;
+            // A Windows32 profile of ANY publisher gets its own folder: with the same template as its x64 sibling (e.g. Gamigo and
+            // "Gamigo (Win32)") the 32-bit build used to overwrite the 64-bit one in place.
+            (platform == PlatformType.Windows32 ||
+             ((profile.IsSteamProfile || profile.IsItchProfile) &&
+              platform is PlatformType.Windows64 or PlatformType.Linux64 or PlatformType.macOS));
 
         public static string PlatformFolder(PlatformType platform) => platform switch
         {
