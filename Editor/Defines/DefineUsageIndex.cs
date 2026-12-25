@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using UnityEditor;
 using UnityEngine;
@@ -12,14 +13,18 @@ namespace Wagenheimer.BuildPipeline.Editor
     /// Project-wide index of where every define is used: Assets/, embedded/local packages and
     /// Library/PackageCache. Scans on a background thread and caches per file (path + mtime) in
     /// Library/BuildPipeline, so only changed files are re-read.
+    /// The scan calls native code (JsonUtility), so it is stopped before the editor quits or reloads scripts:
+    /// a scan still running at that point crashes the process.
     /// </summary>
     public static class DefineUsageIndex
     {
         private const string CachePath = "Library/BuildPipeline/define-usage-cache.json";
         private const int CacheVersion = 1;
+        private const int StopTimeoutMs = 10000;
 
         private static List<DefineUsage> _usages = new List<DefineUsage>();
         private static Task<ScanResult> _running;
+        private static CancellationTokenSource _cancel;
         private static readonly List<Action> PendingCallbacks = new List<Action>();
 
         public static bool IsScanning => _running != null && !_running.IsCompleted;
@@ -53,9 +58,40 @@ namespace Wagenheimer.BuildPipeline.Editor
 
             var roots = CollectRoots();
             string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
-            _running = Task.Run(() => RunScan(roots, projectRoot));
+            _cancel?.Dispose();
+            _cancel = new CancellationTokenSource();
+            var token = _cancel.Token;
+            _running = Task.Run(() => RunScan(roots, projectRoot, token), token);
+
             EditorApplication.update -= Poll;
             EditorApplication.update += Poll;
+            EditorApplication.quitting -= StopScan;
+            EditorApplication.quitting += StopScan;
+            AssemblyReloadEvents.beforeAssemblyReload -= StopScan;
+            AssemblyReloadEvents.beforeAssemblyReload += StopScan;
+        }
+
+        /// <summary>Cancels the running scan, if any, and waits for its thread to finish. Its result is discarded.</summary>
+        internal static void StopScan()
+        {
+            var task = _running;
+            if (task == null)
+                return;
+
+            EditorApplication.update -= Poll;
+            _running = null;
+            PendingCallbacks.Clear();
+            _cancel.Cancel();
+
+            try
+            {
+                if (!task.Wait(StopTimeoutMs))
+                    Debug.LogWarning("[BuildPipeline] A varredura de defines não parou a tempo.");
+            }
+            catch (AggregateException)
+            {
+                // Cancelled or failed: either way the thread is done.
+            }
         }
 
         public static List<DefineUsage> UsagesOf(string symbol) =>
@@ -172,7 +208,7 @@ namespace Wagenheimer.BuildPipeline.Editor
             return roots;
         }
 
-        private static ScanResult RunScan(List<Root> roots, string projectRoot)
+        private static ScanResult RunScan(List<Root> roots, string projectRoot, CancellationToken token)
         {
             var cache = LoadCache(projectRoot);
             var nextCache = new CacheFile { version = CacheVersion };
@@ -183,8 +219,10 @@ namespace Wagenheimer.BuildPipeline.Editor
             var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var root in roots)
             {
-                foreach (string path in EnumerateSources(root.Absolute))
+                foreach (string path in EnumerateSources(root.Absolute, token))
                 {
+                    token.ThrowIfCancellationRequested();
+
                     // An embedded package can live under Assets/ (or two roots can overlap): count each file once.
                     if (!visited.Add(path))
                         continue;
@@ -220,6 +258,7 @@ namespace Wagenheimer.BuildPipeline.Editor
             var byFile = nextCache.entries.ToDictionary(e => e.display, e => e.path, StringComparer.Ordinal);
             foreach (var usage in usages)
             {
+                token.ThrowIfCancellationRequested();
                 if (!string.IsNullOrEmpty(usage.assembly))
                     continue;
 
@@ -228,17 +267,18 @@ namespace Wagenheimer.BuildPipeline.Editor
                 usage.assembly = owner.Value ?? (usage.file.StartsWith("Assets/", StringComparison.Ordinal) ? "Assembly-CSharp" : "");
             }
 
-            SaveCache(projectRoot, nextCache);
+            SaveCache(projectRoot, nextCache, token);
             return new ScanResult { Usages = usages, FileCount = files };
         }
 
-        private static IEnumerable<string> EnumerateSources(string root)
+        private static IEnumerable<string> EnumerateSources(string root, CancellationToken token)
         {
             var pending = new Stack<string>();
             pending.Push(root);
 
             while (pending.Count > 0)
             {
+                token.ThrowIfCancellationRequested();
                 string directory = pending.Pop();
                 string[] children;
                 string[] entries;
@@ -330,18 +370,50 @@ namespace Wagenheimer.BuildPipeline.Editor
             return result;
         }
 
-        private static void SaveCache(string projectRoot, CacheFile file)
+        /// <summary>
+        /// Writes the same JSON as <c>JsonUtility.ToJson(file)</c>, one entry at a time so a stop request is honoured
+        /// quickly, and through a temporary file so an interrupted save never leaves a truncated cache.
+        /// </summary>
+        private static void SaveCache(string projectRoot, CacheFile file, CancellationToken token)
         {
+            string path = Path.Combine(projectRoot, CachePath);
+            string temporary = path + ".tmp";
             try
             {
-                string path = Path.Combine(projectRoot, CachePath);
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
-                File.WriteAllText(path, JsonUtility.ToJson(file));
+                using (var writer = new StreamWriter(temporary, false))
+                {
+                    writer.Write("{\"version\":" + file.version + ",\"entries\":[");
+                    for (int i = 0; i < file.entries.Count; i++)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        if (i > 0)
+                            writer.Write(',');
+                        writer.Write(JsonUtility.ToJson(file.entries[i]));
+                    }
+
+                    writer.Write("]}");
+                }
+
+                File.Delete(path);
+                File.Move(temporary, path);
+            }
+            catch (OperationCanceledException)
+            {
+                TryDelete(temporary);
+                throw;
             }
             catch (Exception)
             {
                 // Cache is an optimisation; ignore write failures.
+                TryDelete(temporary);
             }
+        }
+
+        private static void TryDelete(string path)
+        {
+            try { File.Delete(path); }
+            catch (Exception) { /* Overwritten by the next save. */ }
         }
 
         [Serializable]
