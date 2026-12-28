@@ -62,6 +62,9 @@ namespace Wagenheimer.BuildPipeline.Editor
         [Tooltip("Auto = project default or the language picked for the build. Locked = always this language (e.g. a German-only build for a publisher); the game hides its language selector.")]
         public ProfileLanguageMode languageMode = ProfileLanguageMode.Auto;
 
+        [Tooltip("Name of the built player without extension (desktop). Empty = the project name. Use it when a store opens a fixed name, e.g. the launch option of a Steam app that already exists.")]
+        public string playerFileName = "";
+
         [Tooltip("Language used when Language Mode is Locked.")]
         public GameLanguage lockedLanguage = GameLanguage.English;
 

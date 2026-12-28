@@ -59,6 +59,15 @@ namespace Wagenheimer.BuildPipeline.Editor
         public BuildPlayerOptions PlayerOptions;
         public Dictionary<string, object> ExtraData { get; } = new Dictionary<string, object>();
 
+        /// <summary>
+        /// File name of a desktop player, without extension: <see cref="PublisherProfile.playerFileName"/> when the profile sets
+        /// one (a store that already launches a fixed name), else <see cref="ProjectName"/>.
+        /// </summary>
+        public string PlayerFileName =>
+            PublisherProfile != null && !string.IsNullOrWhiteSpace(PublisherProfile.playerFileName)
+                ? ProjectBuildConfig.SanitizeFolderName(PublisherProfile.playerFileName)
+                : ProjectName;
+
         public string ProjectName
         {
             get
@@ -146,7 +155,7 @@ namespace Wagenheimer.BuildPipeline.Editor
                     var targetFolder = isSteam ? Path.Combine(root, sub) : Path.Combine(root, sub, winFolder);
                     var ext = Platform == PlatformType.Linux64 ? ".x86_64" : ".exe";
                     ResolvedOutputDirectory = targetFolder;
-                    ResolvedOutputFilePath = Path.Combine(targetFolder, $"{ProjectName}{ext}");
+                    ResolvedOutputFilePath = Path.Combine(targetFolder, $"{PlayerFileName}{ext}");
                     break;
 
                 case PlatformType.macOS:
@@ -157,7 +166,7 @@ namespace Wagenheimer.BuildPipeline.Editor
                     // Steam macOS builds output directly into the platform depot folder (Mac)
                     var macTargetFolder = isSteam ? Path.Combine(root, macSub) : Path.Combine(root, macSub, macFolder);
                     ResolvedOutputDirectory = macTargetFolder;
-                    ResolvedOutputFilePath = Path.Combine(macTargetFolder, $"{ProjectName}.app");
+                    ResolvedOutputFilePath = Path.Combine(macTargetFolder, $"{PlayerFileName}.app");
                     break;
 
                 case PlatformType.Android:

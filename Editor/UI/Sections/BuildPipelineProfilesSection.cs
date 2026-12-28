@@ -319,6 +319,7 @@ namespace Wagenheimer.BuildPipeline.Editor
         /// </summary>
         private void BuildOutputCard(VisualElement card, PublisherProfile profile, SerializedProperty element)
         {
+            card.Add(new PropertyField(element.FindPropertyRelative("playerFileName"), "Player File Name (empty = project name)"));
             var subfolderField = new PropertyField(element.FindPropertyRelative("outputSubfolder"), "Profile subfolder (relative to root)");
             card.Add(subfolderField);
             card.Add(Hint("Ex.: Builds/Publishers/{Publisher}/  ·  {Publisher} vira o nome do publisher  ·  não inclua versão/data."));

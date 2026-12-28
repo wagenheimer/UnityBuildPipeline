@@ -28,6 +28,27 @@ namespace Wagenheimer.BuildPipeline.Tests
                 Is.EqualTo("Builds/Publishers/Steam/Mac"));
         }
 
+        /// <summary>A Steam app that already exists launches a fixed file name, which may differ from the project name.</summary>
+        [TestCase("", "My Game.app")]
+        [TestCase("Old Launch Name", "Old Launch Name.app")]
+        public void PlayerFileNameOverridesTheProjectName(string playerFileName, string expected)
+        {
+            var config = ScriptableObject.CreateInstance<ProjectBuildConfig>();
+            try
+            {
+                config.projectName = "My Game";
+                var steam = Steam();
+                steam.playerFileName = playerFileName;
+                var context = new BuildContext { Config = config, PublisherProfile = steam, Platform = PlatformType.macOS };
+
+                Assert.That(Path.GetFileName(context.ResolveOutputPaths()), Is.EqualTo(expected));
+            }
+            finally
+            {
+                Object.DestroyImmediate(config);
+            }
+        }
+
         [Test]
         public void NonStoreProfilesKeepTheDeclaredFolder()
         {
