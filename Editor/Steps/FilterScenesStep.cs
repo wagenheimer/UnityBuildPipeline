@@ -28,13 +28,14 @@ namespace Wagenheimer.BuildPipeline.Editor
                 scenes.Insert(0, pubSplash);
             }
 
+            // Desktop builds open on the default splash. A project may not have that scene any more, and Unity refuses the
+            // whole build over one path that does not exist, so the build then starts on its own first scene.
             if (context.Platform != PlatformType.iOS && context.Platform != PlatformType.Android)
             {
-                var insertIndex = needsSplash ? 1 : 0;
-                if (insertIndex < scenes.Count)
-                    scenes.Insert(insertIndex, defSplash);
+                if (SceneExists(defSplash))
+                    scenes.Insert(needsSplash ? 1 : 0, defSplash);
                 else
-                    scenes.Add(defSplash);
+                    context.Log($"No default splash scene at '{defSplash}': the build starts without it.");
             }
 
             if (!context.LevelEditor)
@@ -46,5 +47,9 @@ namespace Wagenheimer.BuildPipeline.Editor
             context.Log($"Configured {scenes.Count} scenes for build (Splash: {needsSplash}, LevelEditor: {context.LevelEditor})");
             return true;
         }
+
+        /// <summary>True when the path is a scene of the project (an empty or stale path is not).</summary>
+        internal static bool SceneExists(string path) =>
+            !string.IsNullOrEmpty(path) && AssetDatabase.LoadAssetAtPath<SceneAsset>(path) != null;
     }
 }
